@@ -1,0 +1,417 @@
+/**
+ * Authentication Service
+ * Handles Supabase auth, user profiles, sessions
+ */
+
+import { getSupabaseClient } from './supabase.js';
+import { createLevelBadge, getAvatarRingClass } from './levels.js';
+
+const client = getSupabaseClient();
+
+const listeners = [];
+const state = {
+  session: null,
+  profile: null,
+  ready: false
+};
+
+function notify() {
+  listeners.forEach(fn => fn(state));
+}
+
+function updateAdminClass() {
+  if (typeof document !== 'undefined') {
+    document.body.classList.toggle('is-admin', isAdmin());
+  }
+}
+
+/**
+ * Load user profile from database
+ */
+async function loadProfile(userId) {
+  if (!userId) return null;
+  const { data, error } = await client
+    .from('profiles')
+    .select('*')
+    .eq('id', userId)
+    .single();
+  if (error) {
+    console.error('Failed to load profile:', error);
+    return null;
+  }
+  return data || null;
+}
+
+/**
+ * Refresh auth state
+ */
+async function refresh(session) {
+  state.session = session || null;
+  state.profile = session ? await loadProfile(session.user.id) : null;
+  state.ready = true;
+  updateAdminClass();
+  renderAuthSlot();
+  notify();
+}
+
+/**
+ * Initialize auth - call on app start
+ */
+export function initAuth() {
+  client.auth.getSession().then(({ data }) => refresh(data.session));
+  client.auth.onAuthStateChange((_event, session) => refresh(session));
+  
+  // Listen for DOM ready to render auth slot
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', renderAuthSlot);
+    } else {
+      renderAuthSlot();
+    }
+  }
+}
+
+/**
+ * Subscribe to auth changes
+ */
+export function onAuthChange(fn) {
+  listeners.push(fn);
+  if (state.ready) fn(state);
+}
+
+/**
+ * Check if current user is admin (level 8)
+ */
+export function isAdmin() {
+  return !!(state.profile && state.profile.level === 8);
+}
+
+/**
+ * Get current auth state
+ */
+export function getAuthState() {
+  return { ...state };
+}
+
+/**
+ * Sign out current user
+ */
+export function signOut() {
+  return client.auth.signOut();
+}
+
+/**
+ * Open login modal
+ */
+export function openLogin() {
+  if (typeof window !== 'undefined' && window.MKRZAuth) {
+    window.MKRZAuth.openLogin();
+  }
+}
+
+/**
+ * Upload avatar image
+ */
+export async function uploadAvatar(file) {
+  if (!file || !state.session) return;
+  
+  const ext = file.name.includes('.') ? file.name.split('.').pop() : 'jpg';
+  const path = `${state.session.user.id}/avatar.${ext}`;
+
+  const { error: upErr } = await client.storage
+    .from('avatars')
+    .upload(path, file, { upsert: true, cacheControl: '3600' });
+  
+  if (upErr) throw new Error('فشل رفع الصورة: ' + upErr.message);
+
+  const { data: pub } = client.storage.from('avatars').getPublicUrl(path);
+  const freshUrl = pub.publicUrl + '?t=' + Date.now();
+
+  await client.from('profiles').update({ avatar_url: freshUrl }).eq('id', state.session.user.id);
+  
+  state.profile = await loadProfile(state.session.user.id);
+  renderAuthSlot();
+  notify();
+  
+  return freshUrl;
+}
+
+/**
+ * Render auth slot in navbar
+ */
+function renderAuthSlot() {
+  const slot = document.getElementById('authSlot');
+  if (!slot) return;
+
+  if (!state.session) {
+    slot.innerHTML = `<button class="btn btn-primary" id="openAuthBtn">تسجيل الدخول</button>`;
+    const btn = document.getElementById('openAuthBtn');
+    if (btn) btn.onclick = () => openAuthModal();
+    return;
+  }
+
+  const name = state.profile?.username || state.session.user.email;
+  const level = state.profile?.level || 1;
+  const points = state.profile?.points || 0;
+  const avatarUrl = state.profile?.avatar_url;
+  const admin = isAdmin();
+
+  const avatarHtml = avatarUrl
+    ? `<img src="${avatarUrl}" alt="" class="user-avatar-img">`
+    : name.charAt(0).toUpperCase();
+
+  slot.innerHTML = `
+    <div class="user-menu">
+      <button class="user-chip" id="userChipBtn" aria-expanded="false" aria-haspopup="true">
+        <span class="avatar avatar-sm ${getAvatarRingClass(level)} ${avatarUrl ? 'has-img' : ''}">${avatarHtml}</span>
+        ${name} ${createLevelBadge(level, points)}
+      </button>
+      <div class="user-dropdown" id="userDropdown" role="menu">
+        ${!admin ? `<div class="user-points">نقاطك: <span class="user-points-value">${points.toLocaleString()}</span></div>` : ''}
+        <label class="dropdown-item" role="menuitem">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          تغيير صورتك
+          <input type="file" accept="image/*" id="avatarInput" hidden>
+        </label>
+        ${admin ? '<a href="admin.html" class="dropdown-item" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>لوحة التحكم</a>' : ''}
+        <button class="dropdown-item danger" id="logoutBtn" role="menuitem">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          تسجيل الخروج
+        </button>
+      </div>
+    </div>`;
+
+  const chipBtn = document.getElementById('userChipBtn');
+  const dropdown = document.getElementById('userDropdown');
+  const logoutBtn = document.getElementById('logoutBtn');
+  const avatarInput = document.getElementById('avatarInput');
+
+  if (chipBtn && dropdown) {
+    chipBtn.onclick = () => {
+      const isOpen = dropdown.classList.toggle('open');
+      chipBtn.setAttribute('aria-expanded', isOpen);
+    };
+  }
+
+  if (logoutBtn) {
+    logoutBtn.onclick = () => signOut();
+  }
+
+  if (avatarInput) {
+    avatarInput.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        try {
+          await uploadAvatar(file);
+        } catch (err) {
+          showToast('خطأ', err.message, 'error');
+        }
+      }
+      avatarInput.value = '';
+    });
+  }
+
+  // Close dropdown on outside click
+  document.addEventListener('click', (e) => {
+    const menu = document.querySelector('.user-menu');
+    if (menu && !menu.contains(e.target) && dropdown?.classList.contains('open')) {
+      dropdown.classList.remove('open');
+      chipBtn?.setAttribute('aria-expanded', 'false');
+    }
+  });
+}
+
+/**
+ * Auth Modal Management
+ */
+let authModal = null;
+
+function buildAuthModal() {
+  if (authModal) return authModal;
+
+  authModal = document.createElement('div');
+  authModal.className = 'auth-modal';
+  authModal.id = 'authModal';
+  authModal.innerHTML = `
+    <div class="auth-modal-content" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+      <button class="auth-modal-close" aria-label="إغلاق">&times;</button>
+      <h2 id="authModalTitle" class="visually-hidden">تسجيل الدخول</h2>
+      <div class="auth-tabs" role="tablist">
+        <button class="auth-tab active" role="tab" data-tab="login" aria-selected="true">دخول</button>
+        <button class="auth-tab" role="tab" data-tab="signup" aria-selected="false">حساب جديد</button>
+      </div>
+      <form id="loginForm" class="auth-form" role="tabpanel" aria-labelledby="loginTab">
+        <div class="form-field">
+          <label class="form-label" for="loginEmail">البريد الإلكتروني</label>
+          <input type="email" id="loginEmail" class="form-input" placeholder="البريد الإلكتروني" required autocomplete="email">
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="loginPass">كلمة المرور</label>
+          <input type="password" id="loginPass" class="form-input" placeholder="كلمة المرور" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block btn-lg">دخول</button>
+        <p class="auth-message" id="loginMsg" aria-live="polite"></p>
+      </form>
+      <form id="signupForm" class="auth-form hidden" role="tabpanel" aria-labelledby="signupTab" hidden>
+        <div class="form-field">
+          <label class="form-label" for="signupName">اسم المستخدم</label>
+          <input type="text" id="signupName" class="form-input" placeholder="اسمك" required autocomplete="name" minlength="2" maxlength="30">
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="signupEmail">البريد الإلكتروني</label>
+          <input type="email" id="signupEmail" class="form-input" placeholder="البريد الإلكتروني" required autocomplete="email">
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="signupPass">كلمة المرور</label>
+          <input type="password" id="signupPass" class="form-input" placeholder="كلمة المرور (6 أحرف فأكثر)" required minlength="6" autocomplete="new-password">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block btn-lg">إنشاء الحساب</button>
+        <p class="auth-message" id="signupMsg" aria-live="polite"></p>
+      </form>
+    </div>`;
+
+  document.body.appendChild(authModal);
+
+  // Event listeners
+  authModal.querySelector('.auth-modal-close').onclick = closeAuthModal;
+  authModal.addEventListener('click', (e) => {
+    if (e.target === authModal) closeAuthModal();
+  });
+
+  // Tab switching
+  authModal.querySelectorAll('.auth-tab').forEach(tab => {
+    tab.onclick = () => {
+      const target = tab.dataset.tab;
+      authModal.querySelectorAll('.auth-tab').forEach(t => {
+        t.classList.remove('active');
+        t.setAttribute('aria-selected', 'false');
+      });
+      tab.classList.add('active');
+      tab.setAttribute('aria-selected', 'true');
+      
+      const loginForm = authModal.querySelector('#loginForm');
+      const signupForm = authModal.querySelector('#signupForm');
+      
+      if (target === 'login') {
+        loginForm.classList.remove('hidden');
+        loginForm.removeAttribute('hidden');
+        signupForm.classList.add('hidden');
+        signupForm.setAttribute('hidden', '');
+      } else {
+        signupForm.classList.remove('hidden');
+        signupForm.removeAttribute('hidden');
+        loginForm.classList.add('hidden');
+        loginForm.setAttribute('hidden', '');
+      }
+    };
+  });
+
+  // Login form
+  authModal.querySelector('#loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msg = authModal.querySelector('#loginMsg');
+    const submitBtn = e.target.querySelector('button[type="submit"]');
+    const email = authModal.querySelector('#loginEmail').value;
+    const password = authModal.querySelector('#loginPass').value;
+
+    msg.textContent = 'جاري الدخول...';
+    msg.className = 'auth-message';
+    submitBtn.disabled = true;
+    submitBtn.classList.add('btn-loading');
+
+    const { error } = await client.auth.signInWithPassword({ email, password });
+    
+    submitBtn.disabled = false;
+    submitBtn.classList.remove('btn-loading');
+
+    if (error) {
+      msg.textContent = 'خطأ: ' + error.message;
+      msg.className = 'auth-message error';
+      return;
+    }
+    closeAuthModal();
+  });
+
+  // Signup form
+  authModal.querySelector('#signupForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const msg = authModal.querySelector('#signupMsg');
+    const submitBtn = e.target.querySelector('button[type="submit"]');
+    const username = authModal.querySelector('#signupName').value.trim();
+    const email = authModal.querySelector('#signupEmail').value;
+    const password = authModal.querySelector('#signupPass').value;
+
+    if (username.length < 2) {
+      msg.textContent = 'اسم المستخدم يجب أن يكون حرفين على الأقل';
+      msg.className = 'auth-message error';
+      return;
+    }
+
+    msg.textContent = 'جاري إنشاء الحساب...';
+    msg.className = 'auth-message';
+    submitBtn.disabled = true;
+    submitBtn.classList.add('btn-loading');
+
+    const { error } = await client.auth.signUp({
+      email,
+      password,
+      options: { data: { username } }
+    });
+
+    submitBtn.disabled = false;
+    submitBtn.classList.remove('btn-loading');
+
+    if (error) {
+      msg.textContent = 'خطأ: ' + error.message;
+      msg.className = 'auth-message error';
+      return;
+    }
+    
+    msg.textContent = 'تم! إذا طُلب تأكيد من بريدك، افتح الرابط ثم سجّل الدخول.';
+    msg.className = 'auth-message success';
+  });
+
+  return authModal;
+}
+
+export function openAuthModal() {
+  const modal = buildAuthModal();
+  requestAnimationFrame(() => modal.classList.add('open'));
+  document.body.style.overflow = 'hidden';
+  
+  // Focus first input
+  setTimeout(() => {
+    const input = modal.querySelector('input:not([hidden])');
+    input?.focus();
+  }, 100);
+}
+
+export function closeAuthModal() {
+  const modal = document.getElementById('authModal');
+  if (modal) {
+    modal.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+}
+
+// Export for global access (legacy)
+if (typeof window !== 'undefined') {
+  window.MKRZAuth = {
+    state,
+    onChange: onAuthChange,
+    isAdmin,
+    signOut,
+    openLogin: openAuthModal,
+    getState: getAuthState
+  };
+}
+
+export default {
+  initAuth,
+  onAuthChange,
+  isAdmin,
+  getState: getAuthState,
+  signOut,
+  openLogin: openAuthModal,
+  uploadAvatar
+};

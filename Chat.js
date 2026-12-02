@@ -1,0 +1,291 @@
+/**
+ * Chat Widget Component
+ * Floating chat panel with real-time messages, replies, quotes
+ */
+
+import { createEl, on, $, $$, delegate, toggleClass, addClass, removeClass } from '../utils/dom.js';
+import { escapeHtml, formatRelativeTime, showToast } from '../utils/helpers.js';
+import { getSupabaseClient } from '../services/supabase.js';
+import { createLevelBadge } from '../services/levels.js';
+
+const client = getSupabaseClient();
+
+let panelOpen = false;
+let subscribed = false;
+let replyingTo = null;
+let messagesChannel = null;
+
+export function initChat() {
+  if (document.querySelector('.chat-bubble')) return; // Already initialized
+
+  buildChatWidget();
+  bindChatEvents();
+}
+
+function buildChatWidget() {
+  // Chat bubble button
+  const bubble = createEl('button', { 
+    class: 'chat-bubble', 
+    'aria-label': 'الشات',
+    title: 'الشات'
+  }, `
+    <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" width="24" height="24">
+      <path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.4 8.5 8.5 0 0 1-4-1L3 20l1.1-5.5A8.4 8.4 0 1 1 21 11.5z"/>
+    </svg>
+  `);
+  document.body.appendChild(bubble);
+
+  // Chat panel
+  const panel = createEl('div', { class: 'chat-panel' }, [
+    createEl('div', { class: 'chat-header' }, [
+      createEl('span', { class: 'chat-title' }, 'شات MKRZ'),
+      createEl('button', { class: 'chat-close', 'aria-label': 'إغلاق' }, '✕')
+    ]),
+    createEl('div', { class: 'chat-body', id: 'chatBody' }),
+    createEl('div', { class: 'chat-reply-bar', id: 'chatReplyBar' }),
+    createEl('div', { class: 'chat-input-row', id: 'chatInputRow' })
+  ]);
+  document.body.appendChild(panel);
+
+  // Store references
+  window.chatBubble = bubble;
+  window.chatPanel = panel;
+}
+
+function bindChatEvents() {
+  const bubble = $('.chat-bubble');
+  const panel = $('.chat-panel');
+  const closeBtn = $('.chat-close');
+  const body = $('#chatBody');
+  const replyBar = $('#chatReplyBar');
+  const inputRow = $('#chatInputRow');
+
+  // Toggle panel
+  on(bubble, 'click', () => {
+    panelOpen = !panelOpen;
+    toggleClass(panel, 'open', panelOpen);
+    if (panelOpen) openChat();
+  });
+
+  on(closeBtn, 'click', () => {
+    panelOpen = false;
+    removeClass(panel, 'open');
+  });
+
+  // Click outside to close
+  on(document, 'click', (e) => {
+    if (panelOpen && !panel.contains(e.target) && !bubble.contains(e.target)) {
+      panelOpen = false;
+      removeClass(panel, 'open');
+    }
+  });
+}
+
+async function openChat() {
+  renderInputRow();
+  renderReplyBar();
+  
+  const body = $('#chatBody');
+  const session = (await client.auth.getSession()).data.session;
+  
+  if (!session) {
+    body.innerHTML = '<div class="chat-empty">سجّل الدخول لرؤية الشات والمشاركة فيه</div>';
+    return;
+  }
+
+  body.innerHTML = '<div class="chat-empty">جاري التحميل...</div>';
+  
+  const { data, error } = await client
+    .from('messages')
+    .select('*')
+    .order('created_at', { ascending: true })
+    .limit(50);
+
+  if (error) {
+    body.innerHTML = '<div class="chat-empty">تعذر تحميل الشات</div>';
+    return;
+  }
+
+  body.innerHTML = data.length
+    ? data.map(createMessageMarkup).join('')
+    : '<div class="chat-empty">لا رسائل بعد — ابدأ الحديث</div>';
+  
+  body.scrollTop = body.scrollHeight;
+  wireMessageButtons();
+
+  // Subscribe to real-time
+  if (!subscribed) {
+    subscribed = true;
+    subscribeToMessages(body);
+  }
+}
+
+function createMessageMarkup(msg) {
+  const canDelete = window.MKRZAuth?.isAdmin?.() || false;
+  const isOwn = false; // Will be set dynamically
+  
+  const quoted = msg.reply_to_id
+    ? `<div class="chat-quote">
+         <span class="chat-quote-author">${escapeHtml(msg.reply_to_username || '')}</span>
+         <span class="chat-quote-content">${escapeHtml((msg.reply_to_content || '').slice(0, 80))}</span>
+       </div>`
+    : '';
+
+  return `
+    <div class="chat-msg${isOwn ? ' own' : ''}" data-id="${msg.id}">
+      ${quoted}
+      <div class="chat-message-header">
+        <b class="chat-message-author">${escapeHtml(msg.username)}</b>
+        <span class="chat-message-time">${formatRelativeTime(msg.created_at)}</span>
+        <span class="chat-message-actions">
+          <button class="chat-reply-btn" data-id="${msg.id}" data-username="${escapeHtml(msg.username)}" title="رد">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M17 9l-5 5 5-5"/><path d="M3 11h12a4 4 0 0 1 0 8h-1"/></svg>
+          </button>
+          ${canDelete ? `<button class="chat-delete-btn" data-id="${msg.id}" title="حذف">🗑</button>` : ''}
+        </span>
+      </div>
+      <div class="chat-message-content">${escapeHtml(msg.content)}</div>
+    </div>`;
+}
+
+function wireMessageButtons() {
+  // Delete buttons
+  $$('.chat-delete-btn').forEach(btn => {
+    on(btn, 'click', async () => {
+      if (!confirm('حذف هذه الرسالة؟')) return;
+      await client.from('messages').delete().eq('id', btn.dataset.id);
+    });
+  });
+
+  // Reply buttons
+  $$('.chat-reply-btn').forEach(btn => {
+    on(btn, 'click', () => {
+      const msgEl = btn.closest('.chat-msg');
+      const contentEl = msgEl.querySelector('.chat-message-content');
+      replyingTo = {
+        id: btn.dataset.id,
+        username: btn.dataset.username,
+        content: contentEl?.textContent || ''
+      };
+      renderReplyBar();
+      const input = $('#chatInput');
+      if (input) input.focus();
+    });
+  });
+}
+
+function renderReplyBar() {
+  const bar = $('#chatReplyBar');
+  if (!bar) return;
+  
+  if (!replyingTo) {
+    bar.innerHTML = '';
+    removeClass(bar, 'open');
+    return;
+  }
+  
+  addClass(bar, 'open');
+  bar.innerHTML = `
+    <div class="chat-reply-preview">↩ رد على <b>${escapeHtml(replyingTo.username)}</b>: ${escapeHtml(replyingTo.content.slice(0, 50))}</div>
+    <button class="chat-reply-cancel" id="chatReplyCancel" aria-label="إلغاء الرد">✕</button>
+  `;
+  
+  on($('#chatReplyCancel'), 'click', () => {
+    replyingTo = null;
+    renderReplyBar();
+  });
+}
+
+function renderInputRow() {
+  const row = $('#chatInputRow');
+  if (!row) return;
+  
+  const session = (await client.auth.getSession()).data.session;
+  
+  if (!session) {
+    row.innerHTML = `
+      <button class="btn btn-primary chat-login-btn" style="width:100%">سجّل الدخول للمشاركة</button>
+    `;
+    on(row.querySelector('.chat-login-btn'), 'click', () => {
+      if (window.MKRZAuth) window.MKRZAuth.openLogin();
+    });
+    return;
+  }
+  
+  row.innerHTML = `
+    <input type="text" id="chatInput" class="chat-input" placeholder="اكتب رسالة..." maxlength="500">
+    <button class="chat-send" id="chatSend" aria-label="إرسال">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+        <line x1="22" y1="2" x2="11" y2="13"/>
+        <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+      </svg>
+    </button>
+  `;
+  
+  const input = $('#chatInput');
+  const sendBtn = $('#chatSend');
+  
+  on(sendBtn, 'click', sendMessage);
+  on(input, 'keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+}
+
+async function sendMessage() {
+  const input = $('#chatInput');
+  const content = input.value.trim();
+  if (!content) return;
+  
+  const { session, profile } = (await client.auth.getSession()).data;
+  const username = profile?.username || session.user.email;
+  
+  input.value = '';
+  
+  const payload = { user_id: session.user.id, username, content };
+  if (replyingTo) {
+    payload.reply_to_id = replyingTo.id;
+    payload.reply_to_username = replyingTo.username;
+    payload.reply_to_content = replyingTo.content;
+  }
+  
+  replyingTo = null;
+  renderReplyBar();
+  
+  const { error } = await client.from('messages').insert(payload);
+  if (error) {
+    showToast('خطأ', 'تعذر إرسال الرسالة: ' + error.message, 'error');
+  }
+}
+
+function subscribeToMessages(body) {
+  if (messagesChannel) client.removeChannel(messagesChannel);
+  
+  messagesChannel = client
+    .channel('public:messages')
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, (payload) => {
+      const empty = body.querySelector('.chat-empty');
+      if (empty) empty.remove();
+      
+      body.insertAdjacentHTML('beforeend', createMessageMarkup(payload.new));
+      body.scrollTop = body.scrollHeight;
+      wireMessageButtons();
+    })
+    .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'messages' }, (payload) => {
+      const el = document.querySelector(`.chat-msg[data-id="${payload.old.id}"]`);
+      if (el) el.remove();
+    })
+    .subscribe();
+}
+
+// Auth change handler
+if (typeof window !== 'undefined') {
+  window.addEventListener('authchange', () => {
+    if (panelOpen) openChat();
+    else renderInputRow();
+  });
+}
+
+export default { initChat };
