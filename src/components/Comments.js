@@ -115,7 +115,7 @@ async function renderInput(inputRow, fileName) {
     sendBtn.disabled = false;
     
     if (error) {
-      showToast('Error', 'تعذر Send التعليق: ' + error.message, 'error');
+      showToast('Error', 'Unable to send comment: ' + error.message, 'error');
     }
   }
 
