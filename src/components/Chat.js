@@ -87,7 +87,7 @@ async function openChat() {
   const session = (await client.auth.getSession()).data.session;
   
   if (!session) {
-    body.innerHTML = '<div class="chat-empty">سجّل الدخول لرؤية Chat والمشاركة فيه</div>';
+    body.innerHTML = '<div class="chat-empty">Sign in to view and join the chat</div>';
     return;
   }
 
@@ -100,7 +100,7 @@ async function openChat() {
     .limit(50);
 
   if (error) {
-    body.innerHTML = '<div class="chat-empty">تعذر تحميل Chat</div>';
+    body.innerHTML = '<div class="chat-empty">Unable to load chat</div>';
     return;
   }
 
@@ -150,7 +150,7 @@ function wireMessageButtons() {
   // Delete buttons
   $$('.chat-delete-btn').forEach(btn => {
     on(btn, 'click', async () => {
-      if (!confirm('Delete هذه الرسالة؟')) return;
+      if (!confirm('Delete this message?')) return;
       await client.from('messages').delete().eq('id', btn.dataset.id);
     });
   });
@@ -184,8 +184,8 @@ function renderReplyBar() {
   
   addClass(bar, 'open');
   bar.innerHTML = `
-    <div class="chat-reply-preview">↩ Reply على <b>${escapeHtml(replyingTo.username)}</b>: ${escapeHtml(replyingTo.content.slice(0, 50))}</div>
-    <button class="chat-reply-cancel" id="chatReplyCancel" aria-label="إلغاء الReply">✕</button>
+    <div class="chat-reply-preview">↩ Replying to <b>${escapeHtml(replyingTo.username)}</b>: ${escapeHtml(replyingTo.content.slice(0, 50))}</div>
+    <button class="chat-reply-cancel" id="chatReplyCancel" aria-label="Cancel reply">✕</button>
   `;
   
   on($('#chatReplyCancel'), 'click', () => {
@@ -257,7 +257,7 @@ async function sendMessage() {
   
   const { error } = await client.from('messages').insert(payload);
   if (error) {
-    showToast('Error', 'تعذر Send الرسالة: ' + error.message, 'error');
+    showToast('Error', 'Unable to send message: ' + error.message, 'error');
   }
 }
 
