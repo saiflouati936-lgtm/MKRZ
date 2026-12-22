@@ -1,0 +1,65 @@
+/* Readable media cards and user-posted code */
+.gallery-media {
+  aspect-ratio: 4 / 3;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #090b13;
+  border-radius: inherit;
+}
+
+.gallery-media img,
+.gallery-media video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #090b13;
+}
+
+.gallery-card {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.gallery-info-name {
+  overflow-wrap: anywhere;
+}
+
+.message-code {
+  direction: ltr;
+  text-align: left;
+  white-space: pre;
+  overflow-x: auto;
+  max-width: 100%;
+  margin: 10px 0;
+  padding: 12px 14px;
+  border: 1px solid rgba(145, 150, 180, .22);
+  border-radius: 10px;
+  background: #090b13;
+  color: #e6e9f5;
+  font: 13px/1.65 ui-monospace, SFMono-Regular, Consolas, monospace;
+  tab-size: 2;
+}
+
+.message-code code,
+.inline-code {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+.inline-code {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: rgba(111, 92, 255, .16);
+  color: #c9c1ff;
+  overflow-wrap: anywhere;
+}
+
+.chat-message-content,
+.comment-item > span {
+  overflow-wrap: anywhere;
+  line-height: 1.75;
+}
