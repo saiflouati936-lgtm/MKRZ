@@ -47,7 +47,7 @@ async function refresh() {
       target_id: select.dataset.memberId, new_level: Number(select.value)
     });
     if (error) {
-      showToast('تعذر Change level', error.message, 'error');
+      showToast('Unable to change level', error.message, 'error');
       await refresh();
       return;
     }
