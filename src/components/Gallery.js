@@ -71,7 +71,7 @@ async function listFolderRecursively(folder = '', depth = 0) {
         created_at: entry.created_at || entry.updated_at || null,
         size: Number(entry.metadata?.size || 0),
         username: '',
-        user_id: path.split('/')[0]
+        user_id: entry.owner_id || entry.owner || path.split('/')[0]
       });
     }
 
