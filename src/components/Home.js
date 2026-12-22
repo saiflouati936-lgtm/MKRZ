@@ -121,7 +121,7 @@ async function listImagesRecursively(folder = '', depth = 0) {
 }
 
 async function loadRecent() {
-  const strip = $('#recentStrip');
+  const strip = $('.hero-recent');
   if (!strip) return;
 
   try {
