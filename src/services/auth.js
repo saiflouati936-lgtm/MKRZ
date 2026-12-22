@@ -53,6 +53,77 @@ async function refresh(session) {
   updateAdminClass();
   renderAuthSlot();
   notify();
+  if (session) showVoiceWelcome(session.user.id);
+}
+
+/**
+ * Show one optional Tunisian-Arabic voice greeting per signed-in tab session.
+ * Speech starts only after the visitor presses the play button (browser policy).
+ */
+function showVoiceWelcome(userId) {
+  if (typeof window === 'undefined' || !document.body) return;
+
+  const key = `mkrz-voice-welcome-${userId}`;
+  try {
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, 'shown');
+  } catch (_) {
+    // Continue without session storage; the auth refresh guard below still applies per render.
+  }
+
+  const name = state.profile?.username || state.session?.user?.email?.split('@')[0] || 'صاحبنا';
+  const greeting = `يا ${name}، مرحبا بيك في إم كا آر زد! رجعتلنا؟ الموقع كان هاني ولى فيه حركة! يلا ورّينا شنوة عندك، أما بالراحة علينا يا نجم!`;
+  const panel = document.createElement('aside');
+  panel.setAttribute('dir', 'rtl');
+  panel.setAttribute('role', 'status');
+  panel.setAttribute('aria-label', 'ترحيب صوتي');
+  panel.style.cssText = 'position:fixed;z-index:9999;bottom:18px;right:18px;max-width:min(360px,calc(100vw - 36px));padding:16px;background:#17152b;color:#fff;border:1px solid #6f5cff;border-radius:16px;box-shadow:0 12px 36px #0006;font-family:inherit;';
+
+  const title = document.createElement('div');
+  title.textContent = `🎉 أهلا بيك يا ${name}!`;
+  title.style.cssText = 'font-weight:800;margin-bottom:6px;font-size:16px;';
+  const message = document.createElement('div');
+  message.textContent = 'عندنا ترحيب صوتي تونسي مخصوص ليك 😄';
+  message.style.cssText = 'font-size:13px;opacity:.88;margin-bottom:12px;';
+  const actions = document.createElement('div');
+  actions.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;';
+  const play = document.createElement('button');
+  play.type = 'button';
+  play.textContent = '🔊 اسمع الترحيب';
+  play.style.cssText = 'border:0;border-radius:9px;padding:9px 12px;background:#7564ff;color:white;font-weight:700;cursor:pointer;';
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.textContent = 'موش توا';
+  close.style.cssText = 'border:1px solid #777;border-radius:9px;padding:9px 12px;background:transparent;color:white;cursor:pointer;';
+
+  play.addEventListener('click', () => {
+    if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
+      message.textContent = greeting;
+      play.disabled = true;
+      play.textContent = 'الصوت موش مدعوم في المتصفح';
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(greeting);
+    utterance.lang = 'ar-TN';
+    utterance.rate = 1.03;
+    utterance.pitch = 1.08;
+    const voices = window.speechSynthesis.getVoices();
+    const arabicVoice = voices.find(voice => voice.lang?.toLowerCase() === 'ar-tn')
+      || voices.find(voice => voice.lang?.toLowerCase().startsWith('ar'));
+    if (arabicVoice) utterance.voice = arabicVoice;
+    window.speechSynthesis.speak(utterance);
+    play.textContent = '🔊 يعاود الترحيب';
+  });
+
+  close.addEventListener('click', () => {
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    panel.remove();
+  });
+
+  actions.append(play, close);
+  panel.append(title, message, actions);
+  document.body.appendChild(panel);
 }
 
 /**
