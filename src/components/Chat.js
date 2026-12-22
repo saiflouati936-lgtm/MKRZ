@@ -27,8 +27,8 @@ function buildChatWidget() {
   // Chat bubble button
   const bubble = createEl('button', {
     class: 'chat-bubble',
-    'aria-label': 'الشات',
-    title: 'الشات',
+    'aria-label': 'Chat',
+    title: 'Chat',
     html: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" width="24" height="24"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.4 8.5 8.5 0 0 1-4-1L3 20l1.1-5.5A8.4 8.4 0 1 1 21 11.5z"/></svg>'
   });
   document.body.appendChild(bubble);
@@ -36,8 +36,8 @@ function buildChatWidget() {
   // Chat panel
   const panel = createEl('div', { class: 'chat-panel' }, [
     createEl('div', { class: 'chat-header' }, [
-      createEl('span', { class: 'chat-title' }, 'شات MKRZ'),
-      createEl('button', { class: 'chat-close', 'aria-label': 'إغلاق' }, '✕')
+      createEl('span', { class: 'chat-title' }, 'MKRZ Chat'),
+      createEl('button', { class: 'chat-close', 'aria-label': 'Close' }, '✕')
     ]),
     createEl('div', { class: 'chat-body', id: 'chatBody' }),
     createEl('div', { class: 'chat-reply-bar', id: 'chatReplyBar' }),
@@ -87,11 +87,11 @@ async function openChat() {
   const session = (await client.auth.getSession()).data.session;
   
   if (!session) {
-    body.innerHTML = '<div class="chat-empty">سجّل الدخول لرؤية الشات والمشاركة فيه</div>';
+    body.innerHTML = '<div class="chat-empty">Sign in to view and join the chat</div>';
     return;
   }
 
-  body.innerHTML = '<div class="chat-empty">جاري التحميل...</div>';
+  body.innerHTML = '<div class="chat-empty">Loading...</div>';
   
   const { data, error } = await client
     .from('messages')
@@ -100,13 +100,13 @@ async function openChat() {
     .limit(50);
 
   if (error) {
-    body.innerHTML = '<div class="chat-empty">تعذر تحميل الشات</div>';
+    body.innerHTML = '<div class="chat-empty">Unable to load chat</div>';
     return;
   }
 
   body.innerHTML = data.length
     ? [...data].reverse().map(createMessageMarkup).join('')
-    : '<div class="chat-empty">لا رسائل بعد — ابدأ الحديث</div>';
+    : '<div class="chat-empty">No messages yet — start the conversation</div>';
   
   body.scrollTop = body.scrollHeight;
   wireMessageButtons();
@@ -136,10 +136,10 @@ function createMessageMarkup(msg) {
         <b class="chat-message-author">${escapeHtml(msg.username)}</b>
         <span class="chat-message-time">${formatRelativeTime(msg.created_at)}</span>
         <span class="chat-message-actions">
-          <button class="chat-reply-btn" data-id="${msg.id}" data-username="${escapeHtml(msg.username)}" title="رد">
+          <button class="chat-reply-btn" data-id="${msg.id}" data-username="${escapeHtml(msg.username)}" title="Reply">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M17 9l-5 5 5-5"/><path d="M3 11h12a4 4 0 0 1 0 8h-1"/></svg>
           </button>
-          ${canDelete ? `<button class="chat-delete-btn" data-id="${msg.id}" title="حذف">🗑</button>` : ''}
+          ${canDelete ? `<button class="chat-delete-btn" data-id="${msg.id}" title="Delete">🗑</button>` : ''}
         </span>
       </div>
       <div class="chat-message-content">${formatUserText(msg.content)}</div>
@@ -150,7 +150,7 @@ function wireMessageButtons() {
   // Delete buttons
   $$('.chat-delete-btn').forEach(btn => {
     on(btn, 'click', async () => {
-      if (!confirm('حذف هذه الرسالة؟')) return;
+      if (!confirm('Delete this message?')) return;
       await client.from('messages').delete().eq('id', btn.dataset.id);
     });
   });
@@ -184,8 +184,8 @@ function renderReplyBar() {
   
   addClass(bar, 'open');
   bar.innerHTML = `
-    <div class="chat-reply-preview">↩ رد على <b>${escapeHtml(replyingTo.username)}</b>: ${escapeHtml(replyingTo.content.slice(0, 50))}</div>
-    <button class="chat-reply-cancel" id="chatReplyCancel" aria-label="إلغاء الرد">✕</button>
+    <div class="chat-reply-preview">↩ Replying to <b>${escapeHtml(replyingTo.username)}</b>: ${escapeHtml(replyingTo.content.slice(0, 50))}</div>
+    <button class="chat-reply-cancel" id="chatReplyCancel" aria-label="Cancel reply">✕</button>
   `;
   
   on($('#chatReplyCancel'), 'click', () => {
@@ -202,7 +202,7 @@ async function renderInputRow() {
   
   if (!session) {
     row.innerHTML = `
-      <button class="btn btn-primary chat-login-btn" style="width:100%">سجّل الدخول للمشاركة</button>
+      <button class="btn btn-primary chat-login-btn" style="width:100%">Sign in to join the conversation</button>
     `;
     on(row.querySelector('.chat-login-btn'), 'click', () => {
       if (window.MKRZAuth) window.MKRZAuth.openLogin();
@@ -211,8 +211,8 @@ async function renderInputRow() {
   }
   
   row.innerHTML = `
-    <input type="text" id="chatInput" class="chat-input" placeholder="اكتب رسالة..." maxlength="500">
-    <button class="chat-send" id="chatSend" aria-label="إرسال">
+    <input type="text" id="chatInput" class="chat-input" placeholder="Write a message..." maxlength="500">
+    <button class="chat-send" id="chatSend" aria-label="Send">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
         <line x1="22" y1="2" x2="11" y2="13"/>
         <polygon points="22 2 15 22 11 13 2 9 22 2"/>
@@ -257,7 +257,7 @@ async function sendMessage() {
   
   const { error } = await client.from('messages').insert(payload);
   if (error) {
-    showToast('خطأ', 'تعذر إرسال الرسالة: ' + error.message, 'error');
+    showToast('Error', 'Unable to send message: ' + error.message, 'error');
   }
 }
 

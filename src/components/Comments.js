@@ -20,7 +20,7 @@ export const MKRZComments = {
   async mount(container, fileName) {
     currentFileName = fileName;
     container.innerHTML = `
-      <div class="comment-list" id="cmtList"><div class="comment-empty">جاري التحميل...</div></div>
+      <div class="comment-list" id="cmtList"><div class="comment-empty">Loading...</div></div>
       <div class="comment-input-row" id="cmtInputRow"></div>
     `;
     
@@ -54,7 +54,7 @@ async function loadComments(list, fileName) {
     .order('created_at', { ascending: true });
 
   if (error || !data || data.length === 0) {
-    list.innerHTML = `<div class="comment-empty">${error ? 'تعذر تحميل التعليقات' : 'علّق أول وحد'}</div>`;
+    list.innerHTML = `<div class="comment-empty">${error ? 'Unable to load comments' : 'Be the first to comment'}</div>`;
     return;
   }
 
@@ -74,7 +74,7 @@ async function renderInput(inputRow, fileName) {
   
   if (!session) {
     inputRow.innerHTML = `
-      <button class="btn btn-primary comment-login" style="width:100%">سجّل الدخول للتعليق</button>
+      <button class="btn btn-primary comment-login" style="width:100%">Sign in to comment</button>
     `;
     on(inputRow.querySelector('.comment-login'), 'click', () => {
       if (window.MKRZAuth) window.MKRZAuth.openLogin();
@@ -83,8 +83,8 @@ async function renderInput(inputRow, fileName) {
   }
 
   inputRow.innerHTML = `
-    <input type="text" id="cmtInput" class="comment-input" placeholder="علّق..." maxlength="300">
-    <button id="cmtSend" class="comment-submit" aria-label="إرسال">
+    <input type="text" id="cmtInput" class="comment-input" placeholder="Write a comment..." maxlength="300">
+    <button id="cmtSend" class="comment-submit" aria-label="Send">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
         <line x1="22" y1="2" x2="11" y2="13"/>
         <polygon points="22 2 15 22 11 13 2 9 22 2"/>
@@ -115,7 +115,7 @@ async function renderInput(inputRow, fileName) {
     sendBtn.disabled = false;
     
     if (error) {
-      showToast('خطأ', 'تعذر إرسال التعليق: ' + error.message, 'error');
+      showToast('Error', 'Unable to send comment: ' + error.message, 'error');
     }
   }
 

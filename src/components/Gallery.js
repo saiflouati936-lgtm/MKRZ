@@ -90,7 +90,7 @@ async function load() {
   const grid = document.getElementById('gallery');
   if (!grid) return;
   loading = true;
-  grid.innerHTML = '<div class="empty-state">جاري تحميل جميع الملفات...</div>';
+  grid.innerHTML = '<div class="empty-state">Loading all files...</div>';
 
   try {
     const [storedFiles, uploadResult] = await Promise.all([
@@ -113,7 +113,7 @@ async function load() {
       const row = uploadMap.get(file.file_name);
       return {
         ...file,
-        username: row?.username || profileMap.get(file.user_id) || 'عضو',
+        username: row?.username || profileMap.get(file.user_id) || 'Member',
         created_at: row?.created_at || file.created_at
       };
     }).sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
@@ -121,8 +121,8 @@ async function load() {
     render();
   } catch (error) {
     console.error('MKRZ gallery load error:', error);
-    grid.innerHTML = '<div class="empty-state">تعذر قراءة مساحة التخزين. تحقق من اتصال Supabase وصلاحية عرض ملفات media ثم أعد المحاولة.</div>';
-    showToast('تعذر تحميل المعرض', error.message || 'حدث خطأ غير معروف', 'error');
+    grid.innerHTML = '<div class="empty-state">Unable to access storage. Check the Supabase connection and media bucket read permissions, then try again.</div>';
+    showToast('Unable to load gallery', error.message || 'An unknown error occurred', 'error');
   } finally {
     loading = false;
   }
@@ -148,10 +148,10 @@ function render() {
   const imageCount = items.filter(item => item.kind === 'image').length;
   const videoCount = items.filter(item => item.kind === 'video').length;
   const otherCount = items.filter(item => item.kind === 'file').length;
-  count.textContent = `إجمالي الملفات: ${items.length} · الصور: ${imageCount} · الفيديوهات: ${videoCount} · ملفات أخرى: ${otherCount} · المعروض: ${visible.length}`;
+  count.textContent = `Total files: ${items.length} · Images: ${imageCount} · Videos: ${videoCount} · Other files: ${otherCount} · Showing: ${visible.length}`;
 
   if (!visible.length) {
-    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1">لا توجد ملفات تطابق هذا الاختيار.</div>';
+    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1">No files match this selection.</div>';
     return;
   }
 
@@ -162,11 +162,11 @@ function render() {
           ? `<video src="${escapeHtml(item.url)}" muted playsinline preload="metadata"></video><span class="gallery-play-badge" aria-hidden="true">▶</span>`
            : item.image
             ? `<img src="${escapeHtml(item.url)}" alt="${escapeHtml(item.file_name.split('/').pop())}" loading="lazy" decoding="async">`
-            : `<a class="gallery-file-preview" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" download><span class="gallery-file-icon">📄</span><span>فتح الملف</span></a>`}
+            : `<a class="gallery-file-preview" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" download><span class="gallery-file-icon">📄</span><span>Open file</span></a>`}
       </div>
       <div class="gallery-info">
         <span class="gallery-info-name">${escapeHtml(item.file_name.split('/').pop())}</span>
-        <span class="gallery-type-icon">${item.kind === 'video' ? 'فيديو' : item.kind === 'image' ? 'صورة' : 'ملف'} · ${escapeHtml(item.username || 'عضو')}</span>
+        <span class="gallery-type-icon">${item.kind === 'video' ? 'Video' : item.kind === 'image' ? 'Image' : 'File'} · ${escapeHtml(item.username || 'Member')}</span>
         <div class="gallery-reactions" data-reactions-for="${escapeHtml(item.file_name)}"></div>
       </div>
     </article>`).join('');
@@ -195,7 +195,7 @@ async function uploadFiles(input) {
   const { data: auth } = await client.auth.getSession();
   const user = auth.session?.user;
   if (!user) {
-    showToast('تسجيل الدخول مطلوب', 'سجّل الدخول أولاً لرفع الملفات.', 'warning');
+    showToast('Sign-in required', 'Please sign in before uploading files.', 'warning');
     window.MKRZAuth?.openLogin();
     input.value = '';
     return;
@@ -211,17 +211,17 @@ async function uploadFiles(input) {
       cacheControl: '3600', upsert: false, contentType: file.type
     });
     if (storageError) {
-      showToast('تعذر رفع الملف', storageError.message, 'error');
+      showToast('Upload failed', storageError.message, 'error');
       continue;
     }
     const { error: rowError } = await client.from('uploads').insert({
-      file_name: path, user_id: user.id, username: profile?.username || user.email || 'عضو'
+      file_name: path, user_id: user.id, username: profile?.username || user.email || 'Member'
     });
     if (rowError) {
       // Keep the uploaded object. The gallery now reads from Storage directly,
       // so a metadata insert failure must never erase the user's media.
       console.error('Upload metadata insert failed:', rowError);
-      showToast('تم رفع الملف مع ملاحظة', 'الملف محفوظ، لكن تعذر حفظ بياناته الإضافية.', 'warning');
+      showToast('File uploaded with a warning', 'The file is saved, but its additional metadata could not be saved.', 'warning');
     } else {
       uploaded++;
     }
@@ -229,7 +229,7 @@ async function uploadFiles(input) {
 
   input.value = '';
   await load();
-  if (uploaded) showToast('تم الرفع', 'تم رفع ' + uploaded + ' ملف/ملفات.', 'success');
+  if (uploaded) showToast('Upload complete', 'Uploaded ' + uploaded + ' file(s).', 'success');
 }
 
 export default { initGallery };

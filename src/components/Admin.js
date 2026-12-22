@@ -10,13 +10,13 @@ export async function initAdmin() {
   if (!guard || !content) return;
   const { data: auth } = await client.auth.getSession();
   if (!auth.session) {
-    guard.textContent = 'سجّل الدخول بحساب المسؤول للوصول إلى لوحة التحكم.';
+    guard.textContent = 'Sign in with an administrator account to access the dashboard.';
     return;
   }
   const { data: profile, error } = await client.from('profiles')
     .select('level').eq('id', auth.session.user.id).maybeSingle();
   if (error || profile?.level !== 8) {
-    guard.textContent = 'ليس لديك إذن لفتح لوحة التحكم.';
+    guard.textContent = 'You do not have permission to access the dashboard.';
     return;
   }
   guard.hidden = true;
@@ -36,29 +36,29 @@ async function refresh() {
   document.getElementById('statMessages').textContent = messages.data?.length ?? '—';
   const box = document.getElementById('membersTable');
   box.innerHTML = (members.data || []).map(member =>
-    '<div class="admin-row"><span><b>' + escapeHtml(member.username || 'عضو') + '</b><br><small>' +
-    createLevelBadge(member.level, member.points) + ' · ' + Number(member.points || 0) + ' نقطة</small></span>' +
-    '<label>المستوى <select data-member-id="' + member.id + '" aria-label="تغيير المستوى">' +
+    '<div class="admin-row"><span><b>' + escapeHtml(member.username || 'Member') + '</b><br><small>' +
+    createLevelBadge(member.level, member.points) + ' · ' + Number(member.points || 0).toLocaleString('en-US') + ' points</small></span>' +
+    '<label>Level <select data-member-id="' + member.id + '" aria-label="Change level">' +
     [1,2,3,4,5,6,7].map(level => '<option value="' + level + '"' + (member.level === level ? ' selected' : '') + '>' + level + '</option>').join('') +
     '</select></label></div>'
-  ).join('') || '<p class="admin-row">لا يوجد أعضاء.</p>';
+  ).join('') || '<p class="admin-row">No members.</p>';
   box.querySelectorAll('select[data-member-id]').forEach(select => select.addEventListener('change', async () => {
     const { error } = await client.rpc('set_member_level', {
       target_id: select.dataset.memberId, new_level: Number(select.value)
     });
     if (error) {
-      showToast('تعذر تغيير المستوى', error.message, 'error');
+      showToast('Unable to change level', error.message, 'error');
       await refresh();
       return;
     }
-    showToast('تم', 'تم تحديث مستوى العضو.', 'success');
+    showToast('Done', 'Member level updated.', 'success');
     await refresh();
   }));
   document.getElementById('filesTable').innerHTML = (uploads.data || []).map(file =>
-    '<div class="admin-row"><span>' + escapeHtml(file.file_name) + '</span><small>' + escapeHtml(file.username || 'عضو') + '</small></div>'
-  ).join('') || '<p class="admin-row">لا توجد ملفات.</p>';
+    '<div class="admin-row"><span>' + escapeHtml(file.file_name) + '</span><small>' + escapeHtml(file.username || 'Member') + '</small></div>'
+  ).join('') || '<p class="admin-row">No files.</p>';
   document.getElementById('messagesTable').innerHTML = (messages.data || []).map(message =>
-    '<div class="admin-row"><span><b>' + escapeHtml(message.username || 'عضو') + '</b><br>' + escapeHtml(message.content || '') + '</span></div>'
-  ).join('') || '<p class="admin-row">لا توجد رسائل.</p>';
+    '<div class="admin-row"><span><b>' + escapeHtml(message.username || 'Member') + '</b><br>' + escapeHtml(message.content || '') + '</span></div>'
+  ).join('') || '<p class="admin-row">No messages.</p>';
 }
 export default { initAdmin };
