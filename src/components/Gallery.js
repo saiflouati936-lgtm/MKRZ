@@ -61,13 +61,17 @@ async function listFolderRecursively(folder = '', depth = 0) {
       const mime = entry.metadata?.mimetype || '';
       const video = mime.startsWith('video/') || isVideoFile(entry.name);
       const image = mime.startsWith('image/') || isImageFile(entry.name);
-      if (!video && !image) continue;
+      const emptyPlaceholder = entry.name === '.emptyFolderPlaceholder' || entry.name.startsWith('.emptyFolderPlaceholder/');
+      if (emptyPlaceholder) continue;
+      const kind = video ? 'video' : image ? 'image' : 'file';
 
       const { data: publicData } = bucket.getPublicUrl(path);
       collected.push({
         file_name: path,
         url: publicData.publicUrl,
         video,
+        image,
+        kind,
         created_at: entry.created_at || entry.updated_at || null,
         size: Number(entry.metadata?.size || 0),
         username: '',
@@ -128,7 +132,7 @@ function render() {
   const grid = document.getElementById('gallery');
   if (!grid) return;
   const visible = items.filter(item => {
-    const matchesType = filter === 'all' || (filter === 'video' ? item.video : !item.video);
+    const matchesType = filter === 'all' || item.kind === filter;
     const text = (item.file_name + ' ' + (item.username || '')).toLowerCase();
     return matchesType && (!query || text.includes(query));
   });
@@ -141,9 +145,10 @@ function render() {
     count.setAttribute('aria-live', 'polite');
     grid.insertAdjacentElement('beforebegin', count);
   }
-  const imageCount = items.filter(item => !item.video).length;
-  const videoCount = items.length - imageCount;
-  count.textContent = `المجموع: ${items.length} ملف · ${imageCount} صورة · ${videoCount} فيديو · المعروض الآن: ${visible.length}`;
+  const imageCount = items.filter(item => item.kind === 'image').length;
+  const videoCount = items.filter(item => item.kind === 'video').length;
+  const otherCount = items.filter(item => item.kind === 'file').length;
+  count.textContent = `إجمالي الملفات: ${items.length} · الصور: ${imageCount} · الفيديوهات: ${videoCount} · ملفات أخرى: ${otherCount} · المعروض: ${visible.length}`;
 
   if (!visible.length) {
     grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1">لا توجد ملفات تطابق هذا الاختيار.</div>';
@@ -155,25 +160,27 @@ function render() {
       <div class="gallery-media">
         ${item.video
           ? `<video src="${escapeHtml(item.url)}" muted playsinline preload="metadata"></video><span class="gallery-play-badge" aria-hidden="true">▶</span>`
-          : `<img src="${escapeHtml(item.url)}" alt="${escapeHtml(item.file_name.split('/').pop())}" loading="lazy" decoding="async">`}
+           : item.image
+            ? `<img src="${escapeHtml(item.url)}" alt="${escapeHtml(item.file_name.split('/').pop())}" loading="lazy" decoding="async">`
+            : `<a class="gallery-file-preview" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" download><span class="gallery-file-icon">📄</span><span>فتح الملف</span></a>`}
       </div>
       <div class="gallery-info">
         <span class="gallery-info-name">${escapeHtml(item.file_name.split('/').pop())}</span>
-        <span class="gallery-type-icon">${item.video ? 'فيديو' : 'صورة'} · ${escapeHtml(item.username || 'عضو')}</span>
+        <span class="gallery-type-icon">${item.kind === 'video' ? 'فيديو' : item.kind === 'image' ? 'صورة' : 'ملف'} · ${escapeHtml(item.username || 'عضو')}</span>
         <div class="gallery-reactions" data-reactions-for="${escapeHtml(item.file_name)}"></div>
       </div>
     </article>`).join('');
 
   grid.querySelectorAll('.gallery-card').forEach(card => card.addEventListener('click', event => {
-    if (event.target.closest('button')) return;
+    if (event.target.closest('button, a')) return;
     const item = visible.find(entry => entry.file_name === card.dataset.file);
-    if (item && window.mkrzOpenLightbox) {
+    if (item && item.kind !== 'file' && window.mkrzOpenLightbox) {
       window.mkrzOpenLightbox(item.video, item.url, item.file_name, item.username);
     }
   }));
 
   if (window.MKRZReactions) {
-    visible.forEach(async item => {
+    visible.filter(item => item.kind !== 'file').forEach(async item => {
       const slot = [...grid.querySelectorAll('[data-reactions-for]')].find(node => node.dataset.reactionsFor === item.file_name);
       if (!slot) return;
       const result = await window.MKRZReactions.fetchFor([item.file_name]);

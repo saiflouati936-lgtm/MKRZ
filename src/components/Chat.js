@@ -25,15 +25,12 @@ export function initChat() {
 
 function buildChatWidget() {
   // Chat bubble button
-  const bubble = createEl('button', { 
-    class: 'chat-bubble', 
+  const bubble = createEl('button', {
+    class: 'chat-bubble',
     'aria-label': 'الشات',
-    title: 'الشات'
-  }, `
-    <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" width="24" height="24">
-      <path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.4 8.5 8.5 0 0 1-4-1L3 20l1.1-5.5A8.4 8.4 0 1 1 21 11.5z"/>
-    </svg>
-  `);
+    title: 'الشات',
+    html: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" width="24" height="24"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.4 8.5 8.5 0 0 1-4-1L3 20l1.1-5.5A8.4 8.4 0 1 1 21 11.5z"/></svg>'
+  });
   document.body.appendChild(bubble);
 
   // Chat panel
