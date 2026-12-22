@@ -145,7 +145,7 @@ function render() {
     count.setAttribute('aria-live', 'polite');
     grid.insertAdjacentElement('beforebegin', count);
   }
-  const imageCount = items.filter(item => !item.video).length;
+  const imageCount = items.filter(item => item.kind === 'image').length;
   const videoCount = items.filter(item => item.kind === 'video').length;
   const otherCount = items.filter(item => item.kind === 'file').length;
   count.textContent = `إجمالي الملفات: ${items.length} · الصور: ${imageCount} · الفيديوهات: ${videoCount} · ملفات أخرى: ${otherCount} · المعروض: ${visible.length}`;
@@ -172,9 +172,9 @@ function render() {
     </article>`).join('');
 
   grid.querySelectorAll('.gallery-card').forEach(card => card.addEventListener('click', event => {
-    if (event.target.closest('button')) return;
+    if (event.target.closest('button, a')) return;
     const item = visible.find(entry => entry.file_name === card.dataset.file);
-    if (item && window.mkrzOpenLightbox) {
+    if (item && item.kind !== 'file' && window.mkrzOpenLightbox) {
       window.mkrzOpenLightbox(item.video, item.url, item.file_name, item.username);
     }
   }));
