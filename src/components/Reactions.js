@@ -47,7 +47,7 @@ export const MKRZReactions = {
   async toggle(fileName, emoji, wasMine) {
     const session = (await client.auth.getSession()).data.session;
     if (!session) {
-      showToast('تسجيل دخول مطلوب', 'يجب تسجيل الدخول للتفاعل', 'warning');
+      showToast('Sign-in required', 'Please sign in to react', 'warning');
       if (window.MKRZAuth) window.MKRZAuth.openLogin();
       return false;
     }
@@ -74,7 +74,7 @@ export const MKRZReactions = {
       return true;
     } catch (err) {
       console.error('Reaction toggle error:', err);
-      showToast('خطأ', 'فشل التفاعل، حاول مرة أخرى', 'error');
+      showToast('Error', 'Reaction failed. Please try again.', 'error');
       return false;
     }
   },
