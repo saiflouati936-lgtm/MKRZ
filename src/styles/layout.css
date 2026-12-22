@@ -1067,9 +1067,6 @@ body.is-admin .gallery-delete {
     grid-template-columns: 1fr;
     max-width: none;
   }
-  .toolbar {
-    top: 72px;
-  }
 }
 
 @media (max-width: 480px) {
