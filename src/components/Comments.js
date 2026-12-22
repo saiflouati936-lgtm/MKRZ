@@ -148,7 +148,7 @@ function subscribeToComments(fileName, list) {
       list.insertAdjacentHTML('beforeend', `
         <div class="comment-item" data-id="${comment.id}">
           <b>${escapeHtml(comment.username)}</b>
-          <span>${escapeHtml(comment.content)}</span>
+          <span>${formatUserText(comment.content)}</span>
           <time class="comment-time" datetime="${comment.created_at}">${formatRelativeTime(comment.created_at)}</time>
         </div>
       `);
