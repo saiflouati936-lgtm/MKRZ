@@ -99,7 +99,7 @@ function showSearchResults(input, results) {
       'data-file': item.file_name
     }, [
       createEl('span', { class: 'search-result-name' }, escapeHtml(item.file_name)),
-      createEl('span', { class: 'search-result-uploader' }, `بواسطة ${escapeHtml(item.username)}`)
+      createEl('span', { class: 'search-result-uploader' }, `By ${escapeHtml(item.username)}`)
     ]))
   );
 
