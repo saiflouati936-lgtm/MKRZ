@@ -1,20 +1,20 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="فريق MKRZ - أعضاء الطاقم ورتبهم">
-  <title>الفريق — MKRZ</title>
+  <meta name="description" content="MKRZ Crew — members and ranks">
+  <title>Crew — MKRZ</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="./src/styles/main.css">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 </head>
 <body>
-  <a href="#main" class="skip-link">تخطي إلى المحتوى الرئيسي</a>
+  <a href="#main" class="skip-link">Skip to main content</a>
 
   <header class="navbar">
-    <a class="brand" href="index.html" aria-label="MKRZ - الرئيسية">
+    <a class="brand" href="index.html" aria-label="MKRZ - Home">
       <svg class="brand-crest" viewBox="0 0 40 40" width="36" height="36" aria-hidden="true">
         <polygon points="20,2 36,11 36,29 20,38 4,29 4,11" fill="none" stroke="#6f5cff" stroke-width="2"/>
         <text x="20" y="26" text-anchor="middle" font-family="Cairo" font-weight="900" font-size="16" fill="#f2f4fb">M</text>
@@ -22,18 +22,18 @@
       MK<em>RZ</em>
     </a>
     
-    <nav class="nav-links" id="navlinks" role="navigation" aria-label="التنقل الرئيسي">
-      <a class="nav-link" href="index.html">الرئيسية</a>
-      <a class="nav-link" href="gallery.html">المعرض</a>
-      <a class="nav-link active" href="friends.html" aria-current="page">الفريق</a>
+    <nav class="nav-links" id="navlinks" role="navigation" aria-label="Main navigation">
+      <a class="nav-link" href="index.html">Home</a>
+      <a class="nav-link" href="gallery.html">Gallery</a>
+      <a class="nav-link active" href="friends.html" aria-current="page">Crew</a>
     </nav>
 
     <div class="nav-cta">
-      <a class="btn btn-secondary" href="gallery.html">فتح المعرض</a>
+      <a class="btn btn-secondary" href="gallery.html">فتح Gallery</a>
       <div id="authSlot"></div>
     </div>
 
-    <button class="nav-toggle" id="navToggle" aria-label="فتح القائمة" aria-expanded="false" aria-controls="navlinks">
+    <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navlinks">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
         <path d="M3 6h18M3 12h18M3 18h18"/>
       </svg>
@@ -44,12 +44,12 @@
     <section class="section" aria-labelledby="crew-title">
       <div class="section-header">
         <div>
-          <h2 id="crew-title" class="section-title">أعضاء الطاقم</h2>
-          <p class="section-subtitle">المستوى يرتفع تلقائيًا بالمشاركة بالمعرض والشات — كل الأعضاء الحقيقيين يظهرون هنا</p>
+          <h2 id="crew-title" class="section-title">Crew Members</h2>
+          <p class="section-subtitle">المستوى يرتفع تلقائيًا بالمشاركة بGallery والشات — كل الأعضاء الحقيقيين يظهرون هنا</p>
         </div>
       </div>
 
-      <div class="crew-grid" id="crewGrid" role="region" aria-label="شبكة أعضاء الطاقم">
+      <div class="crew-grid" id="crewGrid" role="region" aria-label="شبكة Crew Members">
         <div class="empty-state" style="grid-column: 1 / -1;">
           <div class="skeleton skeleton-card" style="height: 200px;"></div>
           <div class="skeleton skeleton-card" style="height: 200px;"></div>
@@ -62,12 +62,12 @@
 
   <footer class="footer" role="contentinfo">
     <span class="footer-brand">MK<em>RZ</em></span>
-    <nav class="footer-links" aria-label="روابط تذييل">
-      <a class="footer-link" href="index.html">الرئيسية</a>
-      <a class="footer-link" href="gallery.html">المعرض</a>
-      <a class="footer-link" href="friends.html">الفريق</a>
+    <nav class="footer-links" aria-label="Footer links">
+      <a class="footer-link" href="index.html">Home</a>
+      <a class="footer-link" href="gallery.html">Gallery</a>
+      <a class="footer-link" href="friends.html">Crew</a>
     </nav>
-    <span class="footer-copyright">© 2026 MKRZ — جميع الحقوق محفوظة</span>
+    <span class="footer-copyright">© 2026 MKRZ — All rights reserved</span>
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
