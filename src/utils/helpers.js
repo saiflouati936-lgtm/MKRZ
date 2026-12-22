@@ -199,7 +199,7 @@ export function showToast(title, message, type = 'info', duration = 4000) {
       <div class="toast-title">${escapeHtml(title)}</div>
       <div class="toast-message">${escapeHtml(message)}</div>
     </div>
-    <button class="toast-close" aria-label="إغلاق">&times;</button>
+    <button class="toast-close" aria-label="Close">&times;</button>
   `;
 
   toast.querySelector('.toast-close').onclick = () => removeToast(toast);
