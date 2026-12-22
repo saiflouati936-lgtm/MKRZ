@@ -5,6 +5,7 @@
 
 import { createEl, on, $, delegate } from '../utils/dom.js';
 import { escapeHtml, formatRelativeTime, showToast } from '../utils/helpers.js';
+import { formatUserText } from '../utils/richText.js';
 import { getSupabaseClient } from '../services/supabase.js';
 
 const client = getSupabaseClient();
@@ -60,7 +61,7 @@ async function loadComments(list, fileName) {
   list.innerHTML = data.map(comment => `
     <div class="comment-item" data-id="${comment.id}">
       <b>${escapeHtml(comment.username)}</b>
-      <span>${escapeHtml(comment.content)}</span>
+      <span>${formatUserText(comment.content)}</span>
       <time class="comment-time" datetime="${comment.created_at}">${formatRelativeTime(comment.created_at)}</time>
     </div>
   `).join('');
