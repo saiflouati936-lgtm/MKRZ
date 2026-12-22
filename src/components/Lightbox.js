@@ -33,9 +33,9 @@ export function initLightbox() {
 
 function buildLightbox() {
   const overlay = createEl('div', { class: 'lightbox-overlay' }, [
-    createEl('button', { class: 'lightbox-close', 'aria-label': 'إغلاق' }, '✕'),
+    createEl('button', { class: 'lightbox-close', 'aria-label': 'Close' }, '✕'),
     createEl('div', { class: 'lightbox-stage' }),
-    createEl('div', { class: 'lightbox-hint' }, 'اقرص بإصبعين للتكبير، أو اضغط مرتين'),
+    createEl('div', { class: 'lightbox-hint' }, 'Pinch to zoom, or double-tap'),
     createEl('div', { class: 'lightbox-uploader', id: 'lbUploader' }),
     createEl('div', { class: 'lightbox-bottom' }, [
       createEl('div', { class: 'lightbox-reactions', id: 'lbReactions' }),
@@ -43,13 +43,13 @@ function buildLightbox() {
         createEl('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', width: '18', height: '18' }, [
           createEl('path', { d: 'M21 11.5a8.38 8.38 0 0 1-8.5 8.4 8.5 8.5 0 0 1-4-1L3 20l1.1-5.5A8.4 8.4 0 1 1 21 11.5z' })
         ]),
-        ' التعليقات'
+        ' Comments'
       ])
     ]),
     createEl('div', { class: 'lightbox-comments-panel', id: 'lbCommentsPanel' }, [
       createEl('div', { class: 'lightbox-comments-header' }, [
-        createEl('span', { class: 'lightbox-comments-title' }, 'التعليقات'),
-        createEl('button', { class: 'lightbox-comments-close', id: 'lbCommentsClose', 'aria-label': 'إغلاق' }, '✕')
+        createEl('span', { class: 'lightbox-comments-title' }, 'Comments'),
+        createEl('button', { class: 'lightbox-comments-close', id: 'lbCommentsClose', 'aria-label': 'Close' }, '✕')
       ]),
       createEl('div', { class: 'lightbox-comments-body', id: 'lbCommentsBody' })
     ])
@@ -196,7 +196,7 @@ export function openLightbox(isVideo, src, fileName, uploaderName) {
   stage.appendChild(media);
 
   // Update uploader info
-  uploaderSlot.textContent = uploaderName ? `رفعها ${uploaderName}` : '';
+  uploaderSlot.textContent = uploaderName ? `Uploaded by  ${uploaderName}` : '';
 
   // Show lightbox
   overlay.classList.add('open');
