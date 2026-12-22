@@ -2,16 +2,16 @@
  * Home Page Component
  * Initializes the shared navigation, chat, lightbox and home content.
  */
-import { initHome } from '../components/Home.js';
+import { initHome as loadHomeContent } from '../components/Home.js';
 import { initNavbar } from '../components/Navbar.js';
 import { initChat } from '../components/Chat.js';
 import { initLightbox } from '../components/Lightbox.js';
 
-export async function initHomePage() {
+export async function initHome() {
   initNavbar();
   initChat();
   initLightbox();
-  await initHome();
+  await loadHomeContent();
 }
 
-export default { initHomePage };
+export default { initHome };
