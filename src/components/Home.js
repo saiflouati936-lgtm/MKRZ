@@ -136,7 +136,7 @@ async function loadLeader() {
         <div class="avatar avatar-xl ${getAvatarRingClass(p.level)} ${p.avatar_url ? 'has-img' : ''}">${avatarInner}</div>
       </div>
       <div class="leader-info">
-        <div class="leader-label">قائد الطاقم الحالي</div>
+        <div class="leader-label">Current Crew Leader</div>
         <div class="leader-name">${escapeHtml(p.username)}</div>
         ${createLevelBadge(p.level, p.points)}
       </div>`;
