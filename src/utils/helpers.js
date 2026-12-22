@@ -18,7 +18,7 @@ export function escapeHtml(str) {
 }
 
 /**
- * Format date relative to now (Arabic)
+ * Format date relative to now (English)
  */
 export function formatRelativeTime(date) {
   const now = new Date();
@@ -29,21 +29,21 @@ export function formatRelativeTime(date) {
   const diffHours = Math.floor(diffMins / 60);
   const diffDays = Math.floor(diffHours / 24);
 
-  if (diffSecs < 60) return 'الآن';
-  if (diffMins < 60) return `منذ ${diffMins} دقيقة`;
-  if (diffHours < 24) return `منذ ${diffHours} ساعة`;
-  if (diffDays < 7) return `منذ ${diffDays} يوم`;
-  if (diffDays < 30) return `منذ ${Math.floor(diffDays / 7)} أسبوع`;
-  if (diffDays < 365) return `منذ ${Math.floor(diffDays / 30)} شهر`;
-  return `منذ ${Math.floor(diffDays / 365)} سنة`;
+  if (diffSecs < 60) return 'Just now';
+  if (diffMins < 60) return `${diffMins} min ago`;
+  if (diffHours < 24) return `${diffHours} hr ago`;
+  if (diffDays < 7) return `${diffDays} days ago`;
+  if (diffDays < 30) return `${Math.floor(diffDays / 7)} weeks ago`;
+  if (diffDays < 365) return `${Math.floor(diffDays / 30)} months ago`;
+  return `${Math.floor(diffDays / 365)} years ago`;
 }
 
 /**
- * Format number with Arabic locale
+ * Format number with Western digits
  */
 export function formatNumber(num) {
   if (num === null || num === undefined) return '0';
-  return Number(num).toLocaleString('ar-EG');
+  return Number(num).toLocaleString('en-US');
 }
 
 /**
