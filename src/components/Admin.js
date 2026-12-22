@@ -38,7 +38,7 @@ async function refresh() {
   box.innerHTML = (members.data || []).map(member =>
     '<div class="admin-row"><span><b>' + escapeHtml(member.username || 'Member') + '</b><br><small>' +
     createLevelBadge(member.level, member.points) + ' · ' + Number(member.points || 0).toLocaleString('en-US') + ' points</small></span>' +
-    '<label>Level <select data-member-id="' + member.id + '" aria-label="تغيير Level">' +
+    '<label>Level <select data-member-id="' + member.id + '" aria-label="Change level">' +
     [1,2,3,4,5,6,7].map(level => '<option value="' + level + '"' + (member.level === level ? ' selected' : '') + '>' + level + '</option>').join('') +
     '</select></label></div>'
   ).join('') || '<p class="admin-row">No members.</p>';
@@ -47,11 +47,11 @@ async function refresh() {
       target_id: select.dataset.memberId, new_level: Number(select.value)
     });
     if (error) {
-      showToast('تعذر تغيير Level', error.message, 'error');
+      showToast('تعذر Change level', error.message, 'error');
       await refresh();
       return;
     }
-    showToast('Done', 'Done تحديث مستوى الMember.', 'success');
+    showToast('Done', 'Member level updated.', 'success');
     await refresh();
   }));
   document.getElementById('filesTable').innerHTML = (uploads.data || []).map(file =>
