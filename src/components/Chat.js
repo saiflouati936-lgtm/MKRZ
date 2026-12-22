@@ -5,6 +5,7 @@
 
 import { createEl, on, $, $$, delegate, toggleClass, addClass, removeClass } from '../utils/dom.js';
 import { escapeHtml, formatRelativeTime, showToast } from '../utils/helpers.js';
+import { formatUserText } from '../utils/richText.js';
 import { getSupabaseClient } from '../services/supabase.js';
 import { createLevelBadge } from '../services/levels.js';
 
@@ -98,7 +99,7 @@ async function openChat() {
   const { data, error } = await client
     .from('messages')
     .select('*')
-    .order('created_at', { ascending: true })
+    .order('created_at', { ascending: false })
     .limit(50);
 
   if (error) {
@@ -107,7 +108,7 @@ async function openChat() {
   }
 
   body.innerHTML = data.length
-    ? data.map(createMessageMarkup).join('')
+    ? [...data].reverse().map(createMessageMarkup).join('')
     : '<div class="chat-empty">لا رسائل بعد — ابدأ الحديث</div>';
   
   body.scrollTop = body.scrollHeight;
@@ -144,7 +145,7 @@ function createMessageMarkup(msg) {
           ${canDelete ? `<button class="chat-delete-btn" data-id="${msg.id}" title="حذف">🗑</button>` : ''}
         </span>
       </div>
-      <div class="chat-message-content">${escapeHtml(msg.content)}</div>
+      <div class="chat-message-content">${formatUserText(msg.content)}</div>
     </div>`;
 }
 
