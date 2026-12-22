@@ -4,7 +4,7 @@
  */
 
 import { createEl, on, $, $$ } from '../utils/dom.js';
-import { escapeHtml, formatNumber, showToast } from '../utils/helpers.js';
+import { escapeHtml, formatNumber, showToast, isImageFile } from '../utils/helpers.js';
 import { getSupabaseClient } from '../services/supabase.js';
 import { createLevelBadge, getAvatarRingClass } from '../services/levels.js';
 
@@ -75,39 +75,86 @@ function animateCount(el, target, duration = 1200) {
   requestAnimationFrame(tick);
 }
 
+async function listImagesRecursively(folder = '', depth = 0) {
+  if (depth > 6) return [];
+
+  const bucket = client.storage.from('media');
+  const images = [];
+
+  for (let offset = 0; ; offset += 1000) {
+    const { data, error } = await bucket.list(folder, {
+      limit: 1000,
+      offset,
+      sortBy: { column: 'created_at', order: 'desc' }
+    });
+
+    if (error) throw error;
+
+    const entries = data || [];
+    for (const entry of entries) {
+      const path = folder ? folder + '/' + entry.name : entry.name;
+
+      // Storage folders have no object id or file metadata.
+      if (entry.id == null && !entry.metadata) {
+        images.push(...await listImagesRecursively(path, depth + 1));
+        continue;
+      }
+
+      if (entry.name === '.emptyFolderPlaceholder' || entry.name.startsWith('.emptyFolderPlaceholder/')) continue;
+
+      const mime = entry.metadata?.mimetype || '';
+      const isImage = mime.startsWith('image/') || isImageFile(entry.name);
+      if (!isImage) continue;
+
+      const { data: publicData } = bucket.getPublicUrl(path);
+      images.push({
+        name: path,
+        url: publicData.publicUrl,
+        createdAt: entry.created_at || entry.updated_at || null
+      });
+    }
+
+    if (entries.length < 1000) break;
+  }
+
+  return images;
+}
+
 async function loadRecent() {
   const strip = $('#recentStrip');
   if (!strip) return;
 
   try {
-    const { data } = await client.storage
-      .from('media')
-      .list('', { limit: 4, sortBy: { column: 'created_at', order: 'desc' } });
-
-    const files = (data || []).filter(f => f.id);
-    if (files.length === 0) return;
+    const images = await listImagesRecursively();
+    images.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+    const latestImages = images.slice(0, 4);
 
     strip.innerHTML = '';
 
-    for (const file of files) {
-      const { data: pub } = client.storage.from('media').getPublicUrl(file.name);
-      const isVideo = ['mp4', 'webm', 'mov', 'mkv', 'avi'].includes(file.name.split('.').pop().toLowerCase());
-      
+    for (const file of latestImages) {
       const el = createEl('div', { class: 'recent-item' });
-      el.innerHTML = isVideo
-        ? `<video src="${pub.publicUrl}" muted playsinline></video>`
-        : `<img src="${pub.publicUrl}" alt="" loading="lazy">`;
-      
+      const img = document.createElement('img');
+      img.src = file.url;
+      img.alt = file.name.split('/').pop();
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      el.appendChild(img);
+
       on(el, 'click', () => {
         if (window.mkrzOpenLightbox) {
-          window.mkrzOpenLightbox(isVideo, pub.publicUrl, file.name);
+          window.mkrzOpenLightbox(false, file.url, file.name);
         }
       });
-      
+
       strip.appendChild(el);
     }
+
+    // Keep the four preview slots consistent when fewer than four images exist.
+    for (let i = latestImages.length; i < 4; i++) {
+      strip.appendChild(createEl('div', { class: 'recent-item empty' }));
+    }
   } catch (err) {
-    console.error('Recent error:', err);
+    console.error('Recent images error:', err);
   }
 }
 
