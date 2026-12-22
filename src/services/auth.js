@@ -68,11 +68,10 @@ function showVoiceWelcome(userId) {
     if (sessionStorage.getItem(key)) return;
     sessionStorage.setItem(key, 'shown');
   } catch (_) {
-    // Continue without session storage; the auth refresh guard below still applies per render.
+    // Continue without session storage.
   }
 
   const name = state.profile?.username || state.session?.user?.email?.split('@')[0] || 'صاحبنا';
-  const greeting = `يا ${name}، مرحبا بيك في إم كا آر زد! رجعتلنا؟ الموقع كان هاني ولى فيه حركة! يلا ورّينا شنوة عندك، أما بالراحة علينا يا نجم!`;
   const panel = document.createElement('aside');
   panel.setAttribute('dir', 'rtl');
   panel.setAttribute('role', 'status');
@@ -96,28 +95,40 @@ function showVoiceWelcome(userId) {
   close.textContent = 'موش توا';
   close.style.cssText = 'border:1px solid #777;border-radius:9px;padding:9px 12px;background:transparent;color:white;cursor:pointer;';
 
-  play.addEventListener('click', () => {
-    if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
-      message.textContent = greeting;
-      play.disabled = true;
-      play.textContent = 'الصوت موش مدعوم في المتصفح';
-      return;
+  // Play the audio track from the uploaded MP4; the video itself stays hidden.
+  const media = document.createElement('video');
+  media.preload = 'none';
+  media.playsInline = true;
+  media.controls = false;
+  media.src = 'https://iqhmgefdshmeozcdtrah.supabase.co/storage/v1/object/public/media/1adbeee1-150b-4c95-b79a-d491a11520c3/1797957711199-lv_0_20261222173128.mp4';
+  media.style.cssText = 'position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;';
+  panel.appendChild(media);
+
+  play.addEventListener('click', async () => {
+    try {
+      if (!media.paused) {
+        media.pause();
+        media.currentTime = 0;
+      }
+      await media.play();
+      play.textContent = '🔊 يعاود الترحيب';
+      message.textContent = 'الترحيب يخدم… 😄';
+    } catch (error) {
+      console.error('Welcome audio playback failed:', error);
+      message.textContent = 'ما نجّمش نشغّل الصوت. تثبّت من رابط الملف وإمكانية الوصول إليه.';
+      play.textContent = '🔁 حاول مرة أخرى';
     }
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(greeting);
-    utterance.lang = 'ar-TN';
-    utterance.rate = 1.03;
-    utterance.pitch = 1.08;
-    const voices = window.speechSynthesis.getVoices();
-    const arabicVoice = voices.find(voice => voice.lang?.toLowerCase() === 'ar-tn')
-      || voices.find(voice => voice.lang?.toLowerCase().startsWith('ar'));
-    if (arabicVoice) utterance.voice = arabicVoice;
-    window.speechSynthesis.speak(utterance);
-    play.textContent = '🔊 يعاود الترحيب';
+  });
+
+  media.addEventListener('ended', () => {
+    play.textContent = '🔊 اسمع الترحيب مرة أخرى';
+    message.textContent = 'مرحبا بيك في MKRZ! 😄';
   });
 
   close.addEventListener('click', () => {
-    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    media.pause();
+    media.removeAttribute('src');
+    media.load();
     panel.remove();
   });
 
