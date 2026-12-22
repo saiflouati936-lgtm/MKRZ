@@ -123,7 +123,7 @@ export async function uploadAvatar(file) {
     .from('avatars')
     .upload(path, file, { upsert: true, cacheControl: '3600' });
   
-  if (upErr) throw new Error('فشل رفع الصورة: ' + upErr.message);
+  if (upErr) throw new Error('Avatar upload failed: ' + upErr.message);
 
   const { data: pub } = client.storage.from('avatars').getPublicUrl(path);
   const freshUrl = pub.publicUrl + '?t=' + Date.now();
@@ -145,7 +145,7 @@ function renderAuthSlot() {
   if (!slot) return;
 
   if (!state.session) {
-    slot.innerHTML = `<button class="btn btn-primary" id="openAuthBtn">تسجيل الدخول</button>`;
+    slot.innerHTML = `<button class="btn btn-primary" id="openAuthBtn">Sign in</button>`;
     const btn = document.getElementById('openAuthBtn');
     if (btn) btn.onclick = () => openAuthModal();
     return;
@@ -168,16 +168,16 @@ function renderAuthSlot() {
         ${escapeHtml(name)} ${createLevelBadge(level, points)}
       </button>
       <div class="user-dropdown" id="userDropdown" role="menu">
-        ${!admin ? `<div class="user-points">نقاطك: <span class="user-points-value">${points.toLocaleString()}</span></div>` : ''}
+        ${!admin ? `<div class="user-points">Your points: <span class="user-points-value">${points.toLocaleString('en-US')}</span></div>` : ''}
         <label class="dropdown-item" role="menuitem">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-          تغيير صورتك
+          Change your avatar
           <input type="file" accept="image/*" id="avatarInput" hidden>
         </label>
-        ${admin ? '<a href="admin.html" class="dropdown-item" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>لوحة التحكم</a>' : ''}
+        ${admin ? '<a href="admin.html" class="dropdown-item" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Dashboard</a>' : ''}
         <button class="dropdown-item danger" id="logoutBtn" role="menuitem">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-          تسجيل الخروج
+          Sign out
         </button>
       </div>
     </div>`;
@@ -205,7 +205,7 @@ function renderAuthSlot() {
         try {
           await uploadAvatar(file);
         } catch (err) {
-          showToast('خطأ', err.message, 'error');
+          showToast('Error', err.message, 'error');
         }
       }
       avatarInput.value = '';
@@ -235,38 +235,38 @@ function buildAuthModal() {
   authModal.id = 'authModal';
   authModal.innerHTML = `
     <div class="auth-modal-content" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
-      <button class="auth-modal-close" aria-label="إغلاق">&times;</button>
-      <h2 id="authModalTitle" class="visually-hidden">تسجيل الدخول</h2>
+      <button class="auth-modal-close" aria-label="Close">&times;</button>
+      <h2 id="authModalTitle" class="visually-hidden">Sign in</h2>
       <div class="auth-tabs" role="tablist">
-        <button class="auth-tab active" role="tab" data-tab="login" aria-selected="true">دخول</button>
-        <button class="auth-tab" role="tab" data-tab="signup" aria-selected="false">حساب جديد</button>
+        <button class="auth-tab active" role="tab" data-tab="login" aria-selected="true">Sign in</button>
+        <button class="auth-tab" role="tab" data-tab="signup" aria-selected="false">Create account</button>
       </div>
       <form id="loginForm" class="auth-form" role="tabpanel" aria-labelledby="loginTab">
         <div class="form-field">
-          <label class="form-label" for="loginEmail">البريد الإلكتروني</label>
-          <input type="email" id="loginEmail" class="form-input" placeholder="البريد الإلكتروني" required autocomplete="email">
+          <label class="form-label" for="loginEmail">Email address</label>
+          <input type="email" id="loginEmail" class="form-input" placeholder="Email address" required autocomplete="email">
         </div>
         <div class="form-field">
-          <label class="form-label" for="loginPass">كلمة المرور</label>
-          <input type="password" id="loginPass" class="form-input" placeholder="كلمة المرور" required autocomplete="current-password">
+          <label class="form-label" for="loginPass">Password</label>
+          <input type="password" id="loginPass" class="form-input" placeholder="Password" required autocomplete="current-password">
         </div>
-        <button type="submit" class="btn btn-primary btn-block btn-lg">دخول</button>
+        <button type="submit" class="btn btn-primary btn-block btn-lg">Sign in</button>
         <p class="auth-message" id="loginMsg" aria-live="polite"></p>
       </form>
       <form id="signupForm" class="auth-form hidden" role="tabpanel" aria-labelledby="signupTab" hidden>
         <div class="form-field">
-          <label class="form-label" for="signupName">اسم المستخدم</label>
-          <input type="text" id="signupName" class="form-input" placeholder="اسمك" required autocomplete="name" minlength="2" maxlength="30">
+          <label class="form-label" for="signupName">Username</label>
+          <input type="text" id="signupName" class="form-input" placeholder="Your name" required autocomplete="name" minlength="2" maxlength="30">
         </div>
         <div class="form-field">
-          <label class="form-label" for="signupEmail">البريد الإلكتروني</label>
-          <input type="email" id="signupEmail" class="form-input" placeholder="البريد الإلكتروني" required autocomplete="email">
+          <label class="form-label" for="signupEmail">Email address</label>
+          <input type="email" id="signupEmail" class="form-input" placeholder="Email address" required autocomplete="email">
         </div>
         <div class="form-field">
-          <label class="form-label" for="signupPass">كلمة المرور</label>
-          <input type="password" id="signupPass" class="form-input" placeholder="كلمة المرور (6 أحرف فأكثر)" required minlength="6" autocomplete="new-password">
+          <label class="form-label" for="signupPass">Password</label>
+          <input type="password" id="signupPass" class="form-input" placeholder="Password (6 أحرف فأكثر)" required minlength="6" autocomplete="new-password">
         </div>
-        <button type="submit" class="btn btn-primary btn-block btn-lg">إنشاء الحساب</button>
+        <button type="submit" class="btn btn-primary btn-block btn-lg">Create account</button>
         <p class="auth-message" id="signupMsg" aria-live="polite"></p>
       </form>
     </div>`;
@@ -315,7 +315,7 @@ function buildAuthModal() {
     const email = authModal.querySelector('#loginEmail').value;
     const password = authModal.querySelector('#loginPass').value;
 
-    msg.textContent = 'جاري الدخول...';
+    msg.textContent = 'Signing in...';
     msg.className = 'auth-message';
     submitBtn.disabled = true;
     submitBtn.classList.add('btn-loading');
@@ -326,7 +326,7 @@ function buildAuthModal() {
     submitBtn.classList.remove('btn-loading');
 
     if (error) {
-      msg.textContent = 'خطأ: ' + error.message;
+      msg.textContent = 'Error: ' + error.message;
       msg.className = 'auth-message error';
       return;
     }
@@ -343,12 +343,12 @@ function buildAuthModal() {
     const password = authModal.querySelector('#signupPass').value;
 
     if (username.length < 2) {
-      msg.textContent = 'اسم المستخدم يجب أن يكون حرفين على الأقل';
+      msg.textContent = 'Username يجب أن يكون حرفين على الأقل';
       msg.className = 'auth-message error';
       return;
     }
 
-    msg.textContent = 'جاري إنشاء الحساب...';
+    msg.textContent = 'جاري Create account...';
     msg.className = 'auth-message';
     submitBtn.disabled = true;
     submitBtn.classList.add('btn-loading');
@@ -363,12 +363,12 @@ function buildAuthModal() {
     submitBtn.classList.remove('btn-loading');
 
     if (error) {
-      msg.textContent = 'خطأ: ' + error.message;
+      msg.textContent = 'Error: ' + error.message;
       msg.className = 'auth-message error';
       return;
     }
     
-    msg.textContent = 'تم! إذا طُلب تأكيد من بريدك، افتح الرابط ثم سجّل الدخول.';
+    msg.textContent = 'Done! If email confirmation is required, open the link in your inbox, then sign in.';
     msg.className = 'auth-message success';
   });
 
