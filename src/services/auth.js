@@ -63,7 +63,7 @@ async function refresh(session) {
 function showVoiceWelcome(userId) {
   if (typeof window === 'undefined' || !document.body) return;
 
-  const key = `mkrz-voice-welcome-${userId}`;
+  const key = `mkrz-voice-welcome-v2-${userId}`;
   try {
     if (sessionStorage.getItem(key)) return;
     sessionStorage.setItem(key, 'shown');
