@@ -1,14 +1,16 @@
 import { getSupabaseClient } from '../services/supabase.js';
-import { escapeHtml, showToast, isVideoFile } from '../utils/helpers.js';
+import { escapeHtml, showToast, isVideoFile, isImageFile } from '../utils/helpers.js';
 
 const client = getSupabaseClient();
 let items = [];
 let filter = 'all';
 let query = '';
+let loading = false;
 
 export async function initGallery() {
   const grid = document.getElementById('gallery');
   if (!grid) return;
+
   document.querySelectorAll('[data-filter]').forEach(button => button.addEventListener('click', () => {
     filter = button.dataset.filter || 'all';
     document.querySelectorAll('[data-filter]').forEach(item => {
@@ -18,47 +20,142 @@ export async function initGallery() {
     });
     render();
   }));
+
   document.querySelector('.toolbar-search-input')?.addEventListener('input', event => {
     query = event.target.value.trim().toLowerCase();
     render();
   });
   document.getElementById('fileInput')?.addEventListener('change', event => uploadFiles(event.currentTarget));
+
   await load();
 }
 
-async function load() {
-  const grid = document.getElementById('gallery');
-  grid.innerHTML = '<div class="empty-state">جاري تحميل الملفات...</div>';
-  const { data, error } = await client.from('uploads')
-    .select('file_name,user_id,username,created_at')
-    .order('created_at', { ascending: false }).limit(1000);
-  if (error) {
-    console.error('MKRZ gallery:', error);
-    grid.innerHTML = '<div class="empty-state">تعذر تحميل المعرض. حاول تحديث الصفحة.</div>';
-    return;
+/**
+ * Storage is the source of truth for media. Older uploads were saved directly
+ * to the bucket without a matching row in public.uploads, so querying that
+ * table alone silently hid most of the library.
+ */
+async function listFolderRecursively(folder = '', depth = 0) {
+  if (depth > 6) return [];
+  const collected = [];
+  const bucket = client.storage.from('media');
+
+  for (let offset = 0; ; offset += 1000) {
+    const { data, error } = await bucket.list(folder, {
+      limit: 1000,
+      offset,
+      sortBy: { column: 'created_at', order: 'desc' }
+    });
+
+    if (error) throw error;
+    const entries = data || [];
+    for (const entry of entries) {
+      const path = folder ? folder + '/' + entry.name : entry.name;
+      // Supabase represents folders as entries without an object id.
+      if (entry.id == null && !entry.metadata) {
+        const nested = await listFolderRecursively(path, depth + 1);
+        collected.push(...nested);
+        continue;
+      }
+
+      const mime = entry.metadata?.mimetype || '';
+      const video = mime.startsWith('video/') || isVideoFile(entry.name);
+      const image = mime.startsWith('image/') || isImageFile(entry.name);
+      if (!video && !image) continue;
+
+      const { data: publicData } = bucket.getPublicUrl(path);
+      collected.push({
+        file_name: path,
+        url: publicData.publicUrl,
+        video,
+        created_at: entry.created_at || entry.updated_at || null,
+        size: Number(entry.metadata?.size || 0),
+        username: '',
+        user_id: path.split('/')[0]
+      });
+    }
+
+    if (entries.length < 1000) break;
   }
-  items = (data || []).map(row => {
-    const result = client.storage.from('media').getPublicUrl(row.file_name);
-    return { ...row, url: result.data.publicUrl, video: isVideoFile(row.file_name) };
-  });
-  render();
+
+  return collected;
+}
+
+async function load() {
+  if (loading) return;
+  const grid = document.getElementById('gallery');
+  if (!grid) return;
+  loading = true;
+  grid.innerHTML = '<div class="empty-state">جاري تحميل جميع الملفات...</div>';
+
+  try {
+    const [storedFiles, uploadResult] = await Promise.all([
+      listFolderRecursively(),
+      client.from('uploads').select('file_name,user_id,username,created_at')
+    ]);
+
+    if (uploadResult.error) throw uploadResult.error;
+
+    const uploadMap = new Map((uploadResult.data || []).map(row => [row.file_name, row]));
+    const ownerIds = [...new Set(storedFiles.map(file => file.user_id).filter(id => /^[0-9a-f-]{36}$/i.test(id || '')))];
+    let profiles = [];
+    if (ownerIds.length) {
+      const profileResult = await client.from('profiles').select('id,username').in('id', ownerIds);
+      if (!profileResult.error) profiles = profileResult.data || [];
+    }
+    const profileMap = new Map(profiles.map(profile => [profile.id, profile.username]));
+
+    items = storedFiles.map(file => {
+      const row = uploadMap.get(file.file_name);
+      return {
+        ...file,
+        username: row?.username || profileMap.get(file.user_id) || 'عضو',
+        created_at: row?.created_at || file.created_at
+      };
+    }).sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+
+    render();
+  } catch (error) {
+    console.error('MKRZ gallery load error:', error);
+    grid.innerHTML = '<div class="empty-state">تعذر قراءة مساحة التخزين. تحقق من اتصال Supabase وصلاحية عرض ملفات media ثم أعد المحاولة.</div>';
+    showToast('تعذر تحميل المعرض', error.message || 'حدث خطأ غير معروف', 'error');
+  } finally {
+    loading = false;
+  }
 }
 
 function render() {
   const grid = document.getElementById('gallery');
+  if (!grid) return;
   const visible = items.filter(item => {
     const matchesType = filter === 'all' || (filter === 'video' ? item.video : !item.video);
     const text = (item.file_name + ' ' + (item.username || '')).toLowerCase();
     return matchesType && (!query || text.includes(query));
   });
+
+  let count = document.getElementById('galleryCount');
+  if (!count) {
+    count = document.createElement('p');
+    count.id = 'galleryCount';
+    count.className = 'gallery-count';
+    count.setAttribute('aria-live', 'polite');
+    grid.insertAdjacentElement('beforebegin', count);
+  }
+  const imageCount = items.filter(item => !item.video).length;
+  const videoCount = items.length - imageCount;
+  count.textContent = `المجموع: ${items.length} ملف · ${imageCount} صورة · ${videoCount} فيديو · المعروض الآن: ${visible.length}`;
+
   if (!visible.length) {
     grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1">لا توجد ملفات تطابق هذا الاختيار.</div>';
     return;
   }
+
   grid.innerHTML = visible.map(item => `
     <article class="gallery-card" data-file="${escapeHtml(item.file_name)}">
       <div class="gallery-media">
-        ${item.video ? `<video src="${escapeHtml(item.url)}" muted playsinline preload="metadata"></video><span class="gallery-play-badge" aria-hidden="true">▶</span>` : `<img src="${escapeHtml(item.url)}" alt="${escapeHtml(item.file_name)}" loading="lazy">`}
+        ${item.video
+          ? `<video src="${escapeHtml(item.url)}" muted playsinline preload="metadata"></video><span class="gallery-play-badge" aria-hidden="true">▶</span>`
+          : `<img src="${escapeHtml(item.url)}" alt="${escapeHtml(item.file_name.split('/').pop())}" loading="lazy" decoding="async">`}
       </div>
       <div class="gallery-info">
         <span class="gallery-info-name">${escapeHtml(item.file_name.split('/').pop())}</span>
@@ -66,17 +163,23 @@ function render() {
         <div class="gallery-reactions" data-reactions-for="${escapeHtml(item.file_name)}"></div>
       </div>
     </article>`).join('');
+
   grid.querySelectorAll('.gallery-card').forEach(card => card.addEventListener('click', event => {
     if (event.target.closest('button')) return;
     const item = visible.find(entry => entry.file_name === card.dataset.file);
-    if (item && window.mkrzOpenLightbox) window.mkrzOpenLightbox(item.video, item.url, item.file_name, item.username);
+    if (item && window.mkrzOpenLightbox) {
+      window.mkrzOpenLightbox(item.video, item.url, item.file_name, item.username);
+    }
   }));
-  if (window.MKRZReactions) visible.forEach(async item => {
-    const slot = [...grid.querySelectorAll('[data-reactions-for]')].find(node => node.dataset.reactionsFor === item.file_name);
-    if (!slot) return;
-    const result = await window.MKRZReactions.fetchFor([item.file_name]);
-    slot.replaceChildren(window.MKRZReactions.render(item.file_name, result[item.file_name], 'sm'));
-  });
+
+  if (window.MKRZReactions) {
+    visible.forEach(async item => {
+      const slot = [...grid.querySelectorAll('[data-reactions-for]')].find(node => node.dataset.reactionsFor === item.file_name);
+      if (!slot) return;
+      const result = await window.MKRZReactions.fetchFor([item.file_name]);
+      if (slot.isConnected) slot.replaceChildren(window.MKRZReactions.render(item.file_name, result[item.file_name], 'sm'));
+    });
+  }
 }
 
 async function uploadFiles(input) {
@@ -90,6 +193,7 @@ async function uploadFiles(input) {
     input.value = '';
     return;
   }
+
   const { data: profile } = await client.from('profiles').select('username').eq('id', user.id).maybeSingle();
   let uploaded = 0;
   for (const file of files) {
@@ -107,12 +211,15 @@ async function uploadFiles(input) {
       file_name: path, user_id: user.id, username: profile?.username || user.email || 'عضو'
     });
     if (rowError) {
-      await client.storage.from('media').remove([path]);
-      showToast('تعذر حفظ بيانات الملف', rowError.message, 'error');
-      continue;
+      // Keep the uploaded object. The gallery now reads from Storage directly,
+      // so a metadata insert failure must never erase the user's media.
+      console.error('Upload metadata insert failed:', rowError);
+      showToast('تم رفع الملف مع ملاحظة', 'الملف محفوظ، لكن تعذر حفظ بياناته الإضافية.', 'warning');
+    } else {
+      uploaded++;
     }
-    uploaded++;
   }
+
   input.value = '';
   await load();
   if (uploaded) showToast('تم الرفع', 'تم رفع ' + uploaded + ' ملف/ملفات.', 'success');
