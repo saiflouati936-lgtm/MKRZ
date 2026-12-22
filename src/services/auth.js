@@ -264,7 +264,7 @@ function buildAuthModal() {
         </div>
         <div class="form-field">
           <label class="form-label" for="signupPass">Password</label>
-          <input type="password" id="signupPass" class="form-input" placeholder="Password (6 أحرف فأكثر)" required minlength="6" autocomplete="new-password">
+          <input type="password" id="signupPass" class="form-input" placeholder="Password (at least 6 characters)" required minlength="6" autocomplete="new-password">
         </div>
         <button type="submit" class="btn btn-primary btn-block btn-lg">Create account</button>
         <p class="auth-message" id="signupMsg" aria-live="polite"></p>
@@ -343,12 +343,12 @@ function buildAuthModal() {
     const password = authModal.querySelector('#signupPass').value;
 
     if (username.length < 2) {
-      msg.textContent = 'Username يجب أن يكون حرفين على الأقل';
+      msg.textContent = 'Username must be at least 2 characters';
       msg.className = 'auth-message error';
       return;
     }
 
-    msg.textContent = 'جاري Create account...';
+    msg.textContent = 'Creating account...';
     msg.className = 'auth-message';
     submitBtn.disabled = true;
     submitBtn.classList.add('btn-loading');
