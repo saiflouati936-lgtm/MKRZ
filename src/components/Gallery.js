@@ -122,7 +122,7 @@ async function load() {
   } catch (error) {
     console.error('MKRZ gallery load error:', error);
     grid.innerHTML = '<div class="empty-state">Unable to access storage. Check the Supabase connection and media bucket read permissions, then try again.</div>';
-    showToast('Unable to load gallery', error.message || 'حدث خطأ غير معروف', 'error');
+    showToast('Unable to load gallery', error.message || 'An unknown error occurred', 'error');
   } finally {
     loading = false;
   }
