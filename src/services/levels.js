@@ -6,14 +6,14 @@
  */
 
 export const LEVELS = {
-  1: { name: 'برونزي', minPoints: 0, color: '#c98a4e', icon: '🥉' },
-  2: { name: 'فضي', minPoints: 50, color: '#b8c0cc', icon: '🥈' },
-  3: { name: 'ذهبي', minPoints: 150, color: '#ffd700', icon: '🥇' },
-  4: { name: 'بلاتيني', minPoints: 450, color: '#6fd8c4', icon: '💎' },
-  5: { name: 'ماسي', minPoints: 1350, color: '#4fc3f7', icon: '💠' },
-  6: { name: 'ماستر', minPoints: 4050, color: '#a855f7', icon: '🔮' },
-  7: { name: 'أسطورة', minPoints: 12150, color: '#ff5a1a', icon: '🔥', fire: true },
-  8: { name: 'الملك', minPoints: null, color: '#ffd76a', icon: '👑', crown: true, fire: true }
+  1: { name: 'Bronze', minPoints: 0, color: '#c98a4e', icon: '🥉' },
+  2: { name: 'Silver', minPoints: 50, color: '#b8c0cc', icon: '🥈' },
+  3: { name: 'Gold', minPoints: 150, color: '#ffd700', icon: '🥇' },
+  4: { name: 'Platinum', minPoints: 450, color: '#6fd8c4', icon: '💎' },
+  5: { name: 'Diamond', minPoints: 1350, color: '#4fc3f7', icon: '💠' },
+  6: { name: 'Master', minPoints: 4050, color: '#a855f7', icon: '🔮' },
+  7: { name: 'Legend', minPoints: 12150, color: '#ff5a1a', icon: '🔥', fire: true },
+  8: { name: 'King', minPoints: null, color: '#ffd76a', icon: '👑', crown: true, fire: true }
 };
 
 export const LEVEL_FLAME_SVG = `<svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" style="margin-inline-end:3px"><path d="M12 2c1.2 3.3-2.8 4.4-2.8 8.2a2.8 2.8 0 0 0 5.6 0c0-1-.4-1.8-.9-2.3.6 2.7 2.9 3.4 2.9 6.1a5 5 0 0 1-10 0C6.8 8.5 10 7 12 2z"/></svg>`;
@@ -31,7 +31,7 @@ export function createLevelBadge(level, points) {
   const icon = (lvl.crown ? LEVEL_CROWN_SVG : '') + (lvl.fire ? LEVEL_FLAME_SVG : '');
   const next = LEVELS[level + 1];
   const title = (typeof points === 'number' && next)
-    ? `${points.toLocaleString()} نقطة — يحتاج ${next.minPoints.toLocaleString()} لرتبة ${next.name}`
+    ? `${points.toLocaleString('en-US')} points — need ${next.minPoints.toLocaleString('en-US')} for rank ${next.name}`
     : '';
   return `<span class="level-badge level-${level}" ${title ? `title="${title}"` : ''}>${icon}${lvl.name}</span>`;
 }
@@ -89,7 +89,7 @@ export function getAvatarRingClass(level) {
  * @returns {string} Formatted points
  */
 export function formatPoints(points) {
-  return points.toLocaleString('ar-EG');
+  return points.toLocaleString('en-US');
 }
 
 export default {
