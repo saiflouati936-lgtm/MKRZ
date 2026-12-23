@@ -7,6 +7,7 @@ import { createEl, on, $, $$ } from '../utils/dom.js';
 import { escapeHtml, formatNumber, showToast, isImageFile } from '../utils/helpers.js';
 import { getSupabaseClient } from '../services/supabase.js';
 import { createLevelBadge, getAvatarRingClass } from '../services/levels.js';
+import { initPosts } from './Posts.js';
 
 const client = getSupabaseClient();
 
@@ -22,6 +23,7 @@ export async function initHome() {
 
   // Load leader
   await loadLeader();
+  await initPosts();
 }
 
 function initParticles() {
