@@ -9,6 +9,8 @@ import { getSupabaseClient } from '../services/supabase.js';
 import { createLevelBadge, getAvatarRingClass } from '../services/levels.js';
 import { initPosts } from './Posts.js';
 import { initDirectMessages } from './DirectMessages.js';
+import { initStories } from './Stories.js';
+import { initNotifications } from './Notifications.js';
 
 const client = getSupabaseClient();
 
@@ -26,6 +28,8 @@ export async function initHome() {
   await loadLeader();
   await initPosts();
   await initDirectMessages();
+  await initStories();
+  await initNotifications();
 }
 
 function initParticles() {
