@@ -30,12 +30,14 @@ export async function initStories(){
 }
 async function loadStories(root,userId){
  const list=root.querySelector('#storyList');if(!list)return;
- const {data,error}=await client.from('stories').select('id,user_id,media_url,media_type,caption,created_at,expires_at,profiles(username,avatar_url)').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(60);
+ const {data,error}=await client.from('stories').select('id,user_id,media_url,media_type,caption,created_at,expires_at').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(60);
  if(error){list.textContent='Could not load stories.';return;}
+ const userIds=[...new Set((data||[]).map(x=>x.user_id))];
+ const {data:profiles}=userIds.length?await client.from('profiles').select('id,username').in('id',userIds):{data:[]};
  list.innerHTML='';
  if(!data?.length){list.textContent='No active stories yet. Share the first one!';return;}
  for(const story of data){
-  const name=story.profiles?.username||'MKRZ member', card=document.createElement('button');card.type='button';card.className='mkrz-story-card';
+  const name=profiles?.find(p=>p.id===story.user_id)?.username||'MKRZ member', card=document.createElement('button');card.type='button';card.className='mkrz-story-card';
   const media=story.media_type==='video'?'<span class="mkrz-story-play">▶</span>':'';
   card.innerHTML=`<span class="mkrz-story-media">${story.media_type==='video'?'<video muted playsinline preload="metadata"></video>':'<img loading="lazy" alt="">'}${media}</span><b>${escapeHtml(name)}</b>${story.caption?`<small>${escapeHtml(story.caption)}</small>`:''}`;
   const visual=card.querySelector('img,video');visual.src=story.media_url;
