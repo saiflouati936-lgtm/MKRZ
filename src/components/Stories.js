@@ -6,6 +6,7 @@ let channel=null;
 export async function initStories(){
  const root=document.getElementById('mkrzStories'); if(!root)return;
  const {data:{session}}=await client.auth.getSession();
+ if(channel){await client.removeChannel(channel);channel=null;}
  root.innerHTML=`<section class="mkrz-stories"><div class="mkrz-social-head"><div><span class="posts-eyebrow">MKRZ MOMENTS</span><h2>Stories</h2><p>Stories disappear after 24 hours.</p></div></div>
  <form id="storyForm" class="mkrz-story-form"><label>Share a story <input id="storyFile" type="file" accept="image/*,video/mp4,video/webm" ${session?'':'disabled'}></label><input id="storyCaption" maxlength="240" placeholder="Add a short caption…" ${session?'':'disabled'}><button type="submit" ${session?'':'disabled'}>Share story</button></form>
  <div id="storyList" class="mkrz-story-list">Loading stories…</div></section>`;
@@ -27,7 +28,15 @@ export async function initStories(){
   finally{btn.disabled=false;btn.textContent='Share story';}
  });
  await loadStories(root,session?.user?.id);
+ channel=client.channel('mkrz-stories-live')
+  .on('postgres_changes',{event:'*',schema:'public',table:'stories'},()=>loadStories(root,session?.user?.id))
+  .subscribe();
 }
+
+if(typeof window!=='undefined'){
+ window.addEventListener('authchange',()=>initStories());
+}
+
 async function loadStories(root,userId){
  const list=root.querySelector('#storyList');if(!list)return;
  const {data,error}=await client.from('stories').select('id,user_id,media_url,media_type,caption,created_at,expires_at').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(60);
