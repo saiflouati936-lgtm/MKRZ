@@ -4,6 +4,11 @@ import { escapeHtml, showToast } from '../utils/helpers.js';
 const client = getSupabaseClient();
 let activeChannel = null;
 
+async function getAuthState() {
+  const { data: { session } } = await client.auth.getSession();
+  return { session };
+}
+
 export async function initDirectMessages() {
   const root = document.getElementById('mkrzDirectMessages');
   if (!root) return;
