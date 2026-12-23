@@ -1,5 +1,4 @@
 import { getSupabaseClient } from '../services/supabase.js';
-import { getAuthState } from '../services/auth.js';
 import { escapeHtml, showToast } from '../utils/helpers.js';
 
 const client = getSupabaseClient();
@@ -8,7 +7,7 @@ let activeChannel = null;
 export async function initDirectMessages() {
   const root = document.getElementById('mkrzDirectMessages');
   if (!root) return;
-  const { session } = getAuthState();
+  const { data: { session } } = await client.auth.getSession();
   root.innerHTML = `
     <section class="mkrz-dm">
       <div class="mkrz-dm-head"><div><h2>Private messages</h2><p>Chat privately with another crew member.</p></div></div>
