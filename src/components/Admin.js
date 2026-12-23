@@ -30,7 +30,7 @@ async function refresh(adminId) {
     client.from('uploads').select('file_name,username,created_at').order('created_at',{ascending:false}).limit(50),
     client.from('messages').select('username,content,created_at').order('created_at',{ascending:false}).limit(20),
     client.from('posts').select('id,user_id,content,created_at,profiles(username)').order('created_at',{ascending:false}).limit(30),
-    client.from('stories').select('id,user_id,caption,media_type,created_at,expires_at,profiles(username)').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(30),
+    client.from('stories').select('id,user_id,caption,media_type,created_at,expires_at').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(30),
     client.from('moderation_audit').select('action,target_id,created_at').order('created_at',{ascending:false}).limit(30)
   ]);
   document.getElementById('statMembers').textContent=members.data?.length??'—';
@@ -49,7 +49,9 @@ async function refresh(adminId) {
   postBox.innerHTML=(posts.data||[]).map(p=>'<div class="admin-row"><span><b>'+escapeHtml(p.profiles?.username||'Member')+'</b><br>'+escapeHtml((p.content||'[Media post]').slice(0,180))+'</span><button type="button" data-delete-post="'+p.id+'">Remove post</button></div>').join('')||'<p class="admin-row">No posts.</p>';
   postBox.querySelectorAll('[data-delete-post]').forEach(btn=>btn.addEventListener('click',()=>moderate('delete_post',btn.dataset.deletePost,adminId)));
   const storyBox=document.getElementById('adminStories');
-  storyBox.innerHTML=(stories.data||[]).map(s=>'<div class="admin-row"><span><b>'+escapeHtml(s.profiles?.username||'Member')+'</b><br>'+escapeHtml(s.caption||s.media_type+' story')+'</span><button type="button" data-delete-story="'+s.id+'">Remove story</button></div>').join('')||'<p class="admin-row">No active stories.</p>';
+  const storyUserIds=[...new Set((stories.data||[]).map(s=>s.user_id))];
+  const {data:storyProfiles}=storyUserIds.length?await client.from('profiles').select('id,username').in('id',storyUserIds):{data:[]};
+  storyBox.innerHTML=(stories.data||[]).map(s=>'<div class="admin-row"><span><b>'+escapeHtml(storyProfiles?.find(p=>p.id===s.user_id)?.username||'Member')+'</b><br>'+escapeHtml(s.caption||s.media_type+' story')+'</span><button type="button" data-delete-story="'+s.id+'">Remove story</button></div>').join('')||'<p class="admin-row">No active stories.</p>';
   storyBox.querySelectorAll('[data-delete-story]').forEach(btn=>btn.addEventListener('click',()=>moderate('delete_story',btn.dataset.deleteStory,adminId)));
   document.getElementById('adminAudit').innerHTML=(audit.data||[]).map(a=>'<div class="admin-row"><span>'+escapeHtml(a.action.replace('_',' '))+'</span><small>'+new Date(a.created_at).toLocaleString()+'</small></div>').join('')||'<p class="admin-row">No moderation actions yet.</p>';
 }
