@@ -51,6 +51,9 @@ async function listFolderRecursively(folder = '', depth = 0) {
     const entries = data || [];
     for (const entry of entries) {
       const path = folder ? folder + '/' + entry.name : entry.name;
+      // Social-feed media belongs to its own feature, not the public gallery.
+      // Keep the objects in Storage; only exclude them from this gallery view.
+      if (path.startsWith('posts/') || path.startsWith('stories/')) continue;
       // Supabase represents folders as entries without an object id.
       if (entry.id == null && !entry.metadata) {
         const nested = await listFolderRecursively(path, depth + 1);
