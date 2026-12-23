@@ -40,7 +40,7 @@ async function loadStories(root,userId){
   card.innerHTML=`<span class="mkrz-story-media">${story.media_type==='video'?'<video muted playsinline preload="metadata"></video>':'<img loading="lazy" alt="">'}${media}</span><b>${escapeHtml(name)}</b>${story.caption?`<small>${escapeHtml(story.caption)}</small>`:''}`;
   const visual=card.querySelector('img,video');visual.src=story.media_url;
   card.addEventListener('click',async()=>{
-   if(userId&&story.user_id!==userId)await client.from('story_views').upsert({story_id:story.id,viewer_id:userId},{onConflict:'story_id,viewer_id'});
+   if(userId&&story.user_id!==userId)await client.from('story_views').insert({story_id:story.id,viewer_id:userId});
    const viewer=document.createElement('div');viewer.className='mkrz-story-viewer';viewer.setAttribute('role','dialog');viewer.setAttribute('aria-modal','true');
    viewer.innerHTML=`<button type="button" class="mkrz-story-close" aria-label="Close">×</button><div class="mkrz-story-stage"></div><p>${escapeHtml(name)} · ${escapeHtml(story.caption||'')}</p>`;
    const stage=viewer.querySelector('.mkrz-story-stage'), element=document.createElement(story.media_type==='video'?'video':'img');element.src=story.media_url;if(story.media_type==='video'){element.controls=true;element.autoplay=true;element.playsInline=true;}stage.append(element);
