@@ -162,20 +162,24 @@ async function publishPost(root) {
   const file = fileInput.files[0];
   if (!content && !file) return showToast('Empty post', 'Write something or attach a photo/video.', 'warning');
   if (file && file.size > 25 * 1024 * 1024) return showToast('File too large', 'Choose a file smaller than 25 MB.', 'warning');
+  if (file && !(file.type.startsWith('image/') && file.type !== 'image/svg+xml') && !['video/mp4', 'video/webm', 'video/quicktime'].includes(file.type)) return showToast('Unsupported file', 'Choose a common image, MP4, WebM or MOV video.', 'warning');
   button.disabled = true;
   button.textContent = 'Publishing…';
+  let uploadedPath = null;
+  let postSaved = false;
   try {
     let mediaUrl = null, mediaType = null;
     if (file) {
-      const ext = file.name.includes('.') ? file.name.split('.').pop().toLowerCase() : 'bin';
-      const path = `posts/${session.user.id}/${crypto.randomUUID()}.${ext}`;
-      const { error: uploadError } = await client.storage.from('media').upload(path, file, { cacheControl: '3600', upsert: false });
+      const ext = (file.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 10) || 'bin';
+      uploadedPath = `posts/${session.user.id}/${crypto.randomUUID()}.${ext}`;
+      const { error: uploadError } = await client.storage.from('media').upload(uploadedPath, file, { cacheControl: '3600', upsert: false });
       if (uploadError) throw uploadError;
-      mediaUrl = client.storage.from('media').getPublicUrl(path).data.publicUrl;
+      mediaUrl = client.storage.from('media').getPublicUrl(uploadedPath).data.publicUrl;
       mediaType = file.type.startsWith('video/') ? 'video' : 'image';
     }
     const { error } = await client.from('posts').insert({ user_id: session.user.id, content, media_url: mediaUrl, media_type: mediaType });
     if (error) throw error;
+    postSaved = true;
     textarea.value = '';
     fileInput.value = '';
     root.querySelector('#postFileName').textContent = 'No file selected';
@@ -183,6 +187,10 @@ async function publishPost(root) {
     await refreshFeed(root);
   } catch (error) {
     console.error('Publish post error:', error);
+    if (uploadedPath && !postSaved) {
+      const { error: cleanupError } = await client.storage.from('media').remove([uploadedPath]);
+      if (cleanupError) console.warn('Could not clean up failed post upload:', cleanupError);
+    }
     showToast('Publish failed', error.message || 'Please try again.', 'error');
   } finally {
     button.disabled = false;

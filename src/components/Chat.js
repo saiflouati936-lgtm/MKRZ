@@ -8,11 +8,12 @@ import { escapeHtml, formatRelativeTime, showToast } from '../utils/helpers.js';
 import { formatUserText } from '../utils/richText.js';
 import { getSupabaseClient } from '../services/supabase.js';
 import { createLevelBadge } from '../services/levels.js';
+import { onAuthChange } from '../services/auth.js';
 
 const client = getSupabaseClient();
 
 let panelOpen = false;
-let subscribed = false;
+let currentUserId = null;
 let replyingTo = null;
 let messagesChannel = null;
 
@@ -85,6 +86,7 @@ async function openChat() {
   
   const body = $('#chatBody');
   const session = (await client.auth.getSession()).data.session;
+  currentUserId = session?.user?.id || null;
   
   if (!session) {
     body.innerHTML = '<div class="chat-empty">Sign in to view and join the chat</div>';
@@ -112,15 +114,12 @@ async function openChat() {
   wireMessageButtons();
 
   // Subscribe to real-time
-  if (!subscribed) {
-    subscribed = true;
-    subscribeToMessages(body);
-  }
+  if (!messagesChannel) subscribeToMessages(body);
 }
 
 function createMessageMarkup(msg) {
   const canDelete = window.MKRZAuth?.isAdmin?.() || false;
-  const isOwn = false; // Will be set dynamically
+  const isOwn = !!currentUserId && msg.user_id === currentUserId;
   
   const quoted = msg.reply_to_id
     ? `<div class="chat-quote">
@@ -243,8 +242,8 @@ async function sendMessage() {
   const { data: profile } = await client.from('profiles').select('username').eq('id', session.user.id).maybeSingle();
   const username = profile?.username || session.user.email;
   
-  input.value = '';
-  
+  const sendButton = $('#chatSend');
+  if (sendButton) sendButton.disabled = true;
   const payload = { user_id: session.user.id, username, content };
   if (replyingTo) {
     payload.reply_to_id = replyingTo.id;
@@ -252,12 +251,17 @@ async function sendMessage() {
     payload.reply_to_content = replyingTo.content;
   }
   
-  replyingTo = null;
-  renderReplyBar();
-  
-  const { error } = await client.from('messages').insert(payload);
-  if (error) {
+  try {
+    const { error } = await client.from('messages').insert(payload);
+    if (error) throw error;
+    input.value = '';
+    replyingTo = null;
+    renderReplyBar();
+  } catch (error) {
     showToast('Error', 'Unable to send message: ' + error.message, 'error');
+  } finally {
+    if (sendButton) sendButton.disabled = false;
+    input.focus();
   }
 }
 
@@ -278,15 +282,25 @@ function subscribeToMessages(body) {
       const el = document.querySelector(`.chat-msg[data-id="${payload.old.id}"]`);
       if (el) el.remove();
     })
-    .subscribe();
+    .subscribe((status) => {
+      if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+        messagesChannel = null;
+      }
+    });
 }
 
-// Auth change handler
-if (typeof window !== 'undefined') {
-  window.addEventListener('authchange', () => {
-    if (panelOpen) openChat();
-    else renderInputRow();
-  });
-}
+// Rebuild chat UI and realtime authorization whenever the real auth state changes.
+onAuthChange(({ session, ready }) => {
+  if (!ready) return;
+  const nextUserId = session?.user?.id || null;
+  if (nextUserId === currentUserId) return;
+  currentUserId = nextUserId;
+  if (messagesChannel) {
+    client.removeChannel(messagesChannel);
+    messagesChannel = null;
+  }
+  if (panelOpen) openChat();
+  else renderInputRow();
+});
 
 export default { initChat };

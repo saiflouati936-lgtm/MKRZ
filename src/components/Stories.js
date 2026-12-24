@@ -20,6 +20,7 @@ export async function initStories(){
   const file=root.querySelector('#storyFile').files[0], caption=root.querySelector('#storyCaption').value.trim();
   if(!file)return showToast('Choose media','Select a photo or video first.','warning');
   if(file.size>20*1024*1024)return showToast('File too large','Stories must be smaller than 20 MB.','warning');
+  if(!(file.type.startsWith('image/')&&file.type!=='image/svg+xml')&&!['video/mp4','video/webm'].includes(file.type))return showToast('Unsupported file','Choose an image, MP4 or WebM video.','warning');
   const btn=form.querySelector('button');btn.disabled=true;btn.textContent='Uploading…';
   try{
    const ext=(file.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'')||'bin', path='stories/'+session.user.id+'/'+crypto.randomUUID()+'.'+ext;

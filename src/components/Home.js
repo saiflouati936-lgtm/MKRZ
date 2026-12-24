@@ -206,7 +206,7 @@ async function loadLeader() {
 
     const p = data[0];
     const avatarInner = p.avatar_url 
-      ? `<img src="${p.avatar_url}" alt="" class="user-avatar-img">`
+      ? `<img src="${escapeHtml(p.avatar_url)}" alt="" class="user-avatar-img">`
       : (p.username || '?').charAt(0).toUpperCase();
 
     card.innerHTML = `
