@@ -197,8 +197,15 @@ export function openLogin() {
  */
 export async function uploadAvatar(file) {
   if (!file || !state.session) return;
-  
-  const ext = file.name.includes('.') ? file.name.split('.').pop() : 'jpg';
+  const allowedAvatarTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'];
+  if (!allowedAvatarTypes.includes(file.type)) {
+    throw new Error('Choose a JPG, PNG, WebP, GIF or AVIF image.');
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    throw new Error('Avatar images must be 5 MB or smaller.');
+  }
+
+  const ext = file.name.includes('.') ? file.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g, '') : 'jpg';
   const path = `${state.session.user.id}/avatar.${ext}`;
 
   const { error: upErr } = await client.storage
