@@ -1,11 +1,15 @@
 import { getSupabaseClient } from '../services/supabase.js';
 import { escapeHtml, showToast } from '../utils/helpers.js';
+import { onAuthChange } from '../services/auth.js';
 
 const client=getSupabaseClient();
 let channel=null;
+let authListenerRegistered=false;
+let lastStoryUserId=null;
 export async function initStories(){
  const root=document.getElementById('mkrzStories'); if(!root)return;
  const {data:{session}}=await client.auth.getSession();
+ lastStoryUserId=session?.user?.id||null;
  if(channel){await client.removeChannel(channel);channel=null;}
  root.innerHTML=`<section class="mkrz-stories"><div class="mkrz-social-head"><div><span class="posts-eyebrow">MKRZ MOMENTS</span><h2>Stories</h2><p>Stories disappear after 24 hours.</p></div></div>
  <form id="storyForm" class="mkrz-story-form"><label>Share a story <input id="storyFile" type="file" accept="image/*,video/mp4,video/webm" ${session?'':'disabled'}></label><input id="storyCaption" maxlength="240" placeholder="Add a short caption…" ${session?'':'disabled'}><button type="submit" ${session?'':'disabled'}>Share story</button></form>
@@ -18,11 +22,11 @@ export async function initStories(){
   if(file.size>20*1024*1024)return showToast('File too large','Stories must be smaller than 20 MB.','warning');
   const btn=form.querySelector('button');btn.disabled=true;btn.textContent='Uploading…';
   try{
-   const ext=file.name.split('.').pop().toLowerCase(), path='stories/'+session.user.id+'/'+crypto.randomUUID()+'.'+ext;
+   const ext=(file.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'')||'bin', path='stories/'+session.user.id+'/'+crypto.randomUUID()+'.'+ext;
    const {error:up}=await client.storage.from('media').upload(path,file,{upsert:false,cacheControl:'3600'});if(up)throw up;
    const url=client.storage.from('media').getPublicUrl(path).data.publicUrl;
    const {error}=await client.from('stories').insert({user_id:session.user.id,media_url:url,media_type:file.type.startsWith('video/')?'video':'image',caption,expires_at:new Date(Date.now()+86400000).toISOString()});
-   if(error)throw error;
+   if(error){await client.storage.from('media').remove([path]);throw error;}
    form.reset();showToast('Story shared','Your story is available for 24 hours.','success');await loadStories(root,session.user.id);
   }catch(err){showToast('Upload failed',err.message,'error');}
   finally{btn.disabled=false;btn.textContent='Share story';}
@@ -33,8 +37,13 @@ export async function initStories(){
   .subscribe();
 }
 
-if(typeof window!=='undefined'){
- window.addEventListener('authchange',()=>initStories());
+if(!authListenerRegistered){
+ authListenerRegistered=true;
+ onAuthChange(({session,ready})=>{
+  if(!ready)return;
+  const nextUserId=session?.user?.id||null;
+  if(nextUserId!==lastStoryUserId){lastStoryUserId=nextUserId;initStories();}
+ });
 }
 
 async function loadStories(root,userId){
