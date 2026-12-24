@@ -4,12 +4,34 @@
  */
 import { getSupabaseClient } from '../services/supabase.js';
 import { escapeHtml, formatRelativeTime, showToast } from '../utils/helpers.js';
+import { onAuthChange } from '../services/auth.js';
 
 const client = getSupabaseClient();
 let feedChannel = null;
 let loading = false;
+let refreshQueued = false;
+let authListenerRegistered = false;
+let lastPostsUserId;
 
 export async function initPosts() {
+  if (!authListenerRegistered) {
+    authListenerRegistered = true;
+    onAuthChange(({ session, ready }) => {
+      if (!ready) return;
+      const nextUserId = session?.user?.id || null;
+      if (lastPostsUserId === undefined) {
+        lastPostsUserId = nextUserId;
+        return;
+      }
+      if (nextUserId !== lastPostsUserId) {
+        lastPostsUserId = nextUserId;
+        const currentRoot = document.getElementById('mkrzPosts');
+        if (currentRoot) refreshFeed(currentRoot);
+      }
+    });
+  }
+  const { data: { session } } = await client.auth.getSession();
+  lastPostsUserId = session?.user?.id || null;
   const root = document.getElementById('mkrzPosts');
   if (!root) return;
   renderShell(root);
@@ -49,7 +71,8 @@ function renderShell(root) {
 }
 
 async function refreshFeed(root) {
-  if (loading || !root.isConnected) return;
+  if (!root?.isConnected) return;
+  if (loading) { refreshQueued = true; return; }
   loading = true;
   const list = root.querySelector('#postsList');
   try {
@@ -103,6 +126,10 @@ async function refreshFeed(root) {
     list.innerHTML = '<div class="posts-empty">Could not load posts. Please refresh and try again.</div>';
   } finally {
     loading = false;
+    if (refreshQueued && root.isConnected) {
+      refreshQueued = false;
+      queueMicrotask(() => refreshFeed(root));
+    }
   }
 }
 
