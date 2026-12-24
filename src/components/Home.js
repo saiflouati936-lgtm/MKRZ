@@ -56,12 +56,11 @@ async function loadStats() {
   try {
     const [membersRes, filesRes, msgRes] = await Promise.all([
       client.from('profiles').select('*', { count: 'exact', head: true }),
-      client.storage.from('media').list('', { limit: 1000 }),
+      countFilesRecursively(),
       client.from('messages').select('*', { count: 'exact', head: true })
     ]);
 
-    const fileCount = (filesRes.data || []).filter(f => f.id).length;
-    animateCount($('#statFilesHome'), fileCount);
+    animateCount($('#statFilesHome'), filesRes || 0);
     animateCount($('#statMembersHome'), membersRes.count || 0);
     animateCount($('#statMsgsHome'), msgRes.count || 0);
   } catch (err) {
@@ -81,6 +80,30 @@ function animateCount(el, target, duration = 1200) {
   }
   
   requestAnimationFrame(tick);
+}
+
+async function countFilesRecursively(folder = '', depth = 0) {
+  if (depth > 8) return 0;
+  const bucket = client.storage.from('media');
+  let total = 0;
+  for (let offset = 0; ; offset += 1000) {
+    const { data, error } = await bucket.list(folder, {
+      limit: 1000, offset, sortBy: { column: 'created_at', order: 'desc' }
+    });
+    if (error) throw error;
+    const entries = data || [];
+    for (const entry of entries) {
+      if (entry.name === '.emptyFolderPlaceholder') continue;
+      if (entry.id == null && !entry.metadata) {
+        const path = folder ? folder + '/' + entry.name : entry.name;
+        total += await countFilesRecursively(path, depth + 1);
+      } else {
+        total++;
+      }
+    }
+    if (entries.length < 1000) break;
+  }
+  return total;
 }
 
 async function listImagesRecursively(folder = '', depth = 0) {
