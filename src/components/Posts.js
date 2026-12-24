@@ -208,11 +208,32 @@ async function toggleLike(postId, state) {
   if (root) await refreshFeed(root);
 }
 
+function getMediaObjectPath(publicUrl) {
+  if (!publicUrl) return null;
+  try {
+    const parsed = new URL(publicUrl);
+    const marker = '/storage/v1/object/public/media/';
+    const index = parsed.pathname.indexOf(marker);
+    return index < 0 ? null : decodeURIComponent(parsed.pathname.slice(index + marker.length));
+  } catch {
+    return null;
+  }
+}
+
 async function deletePost(postId) {
   if (!window.confirm('Delete this post? This cannot be undone.')) return;
+  const { data: post, error: readError } = await client.from('posts').select('media_url').eq('id', postId).maybeSingle();
+  if (readError) return showToast('Delete failed', readError.message, 'error');
   const { error } = await client.from('posts').delete().eq('id', postId);
   if (error) return showToast('Delete failed', error.message, 'error');
-  showToast('Deleted', 'Your post was deleted.', 'success');
+  const mediaPath = getMediaObjectPath(post?.media_url);
+  if (mediaPath) {
+    const { error: mediaError } = await client.storage.from('media').remove([mediaPath]);
+    if (mediaError) showToast('Post deleted', 'The post was removed, but its media file could not be cleaned up.', 'warning');
+    else showToast('Deleted', 'Your post and its media were deleted.', 'success');
+  } else {
+    showToast('Deleted', 'Your post was deleted.', 'success');
+  }
   const root = document.getElementById('mkrzPosts');
   if (root) await refreshFeed(root);
 }
