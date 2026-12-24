@@ -1,8 +1,11 @@
 import { getSupabaseClient } from '../services/supabase.js';
 import { escapeHtml, showToast } from '../utils/helpers.js';
+import { onAuthChange } from '../services/auth.js';
 
 const client = getSupabaseClient();
 let activeChannel = null;
+let lastInitializedUserId;
+let authListenerRegistered = false;
 
 async function getAuthState() {
   const { data: { session } } = await client.auth.getSession();
@@ -10,9 +13,30 @@ async function getAuthState() {
 }
 
 export async function initDirectMessages() {
+  if (!authListenerRegistered) {
+    authListenerRegistered = true;
+    onAuthChange(({ session, ready }) => {
+      if (!ready) return;
+      const nextUserId = session?.user?.id || null;
+      if (lastInitializedUserId === undefined) {
+        lastInitializedUserId = nextUserId;
+        return;
+      }
+      if (nextUserId !== lastInitializedUserId) {
+        lastInitializedUserId = nextUserId;
+        if (document.getElementById('mkrzDirectMessages')) initDirectMessages();
+      }
+    });
+  }
   const root = document.getElementById('mkrzDirectMessages');
   if (!root) return;
   const { data: { session } } = await client.auth.getSession();
+  lastInitializedUserId = session?.user?.id || null;
+  if (activeChannel) {
+    await client.removeChannel(activeChannel);
+    activeChannel = null;
+  }
+  delete root.dataset.conversationId;
   root.innerHTML = `
     <section class="mkrz-dm">
       <div class="mkrz-dm-head"><div><h2>Private messages</h2><p>Chat privately with another crew member.</p></div></div>
