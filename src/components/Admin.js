@@ -55,11 +55,19 @@ async function refresh(adminId) {
   storyBox.querySelectorAll('[data-delete-story]').forEach(btn=>btn.addEventListener('click',()=>moderate('delete_story',btn.dataset.deleteStory,adminId)));
   document.getElementById('adminAudit').innerHTML=(audit.data||[]).map(a=>'<div class="admin-row"><span>'+escapeHtml(a.action.replace('_',' '))+'</span><small>'+new Date(a.created_at).toLocaleString()+'</small></div>').join('')||'<p class="admin-row">No moderation actions yet.</p>';
 }
+function getModeratedMediaPath(publicUrl){
+ if(!publicUrl)return null;
+ try{const parsed=new URL(publicUrl),marker='/storage/v1/object/public/media/',index=parsed.pathname.indexOf(marker);return index<0?null:decodeURIComponent(parsed.pathname.slice(index+marker.length));}catch{return null;}
+}
 async function moderate(action,id,adminId){
  if(!window.confirm('Remove this content from MKRZ?'))return;
  const table=action==='delete_post'?'posts':'stories';
+ const {data:item,error:readError}=await client.from(table).select('media_url').eq('id',id).maybeSingle();
+ if(readError){showToast('Moderation failed',readError.message,'error');return;}
  const {error}=await client.from(table).delete().eq('id',id);
  if(error){showToast('Moderation failed',error.message,'error');return;}
+ const mediaPath=getModeratedMediaPath(item?.media_url);
+ if(mediaPath){const {error:mediaError}=await client.storage.from('media').remove([mediaPath]);if(mediaError)showToast('Content removed','The database record was removed, but its media file remains in Storage.','warning');}
  const {error:auditError}=await client.from('moderation_audit').insert({admin_id:adminId,action,target_id:id});
  if(auditError)showToast('Removed, audit failed',auditError.message,'warning');
  else showToast('Content removed','The item was removed and recorded.','success');
