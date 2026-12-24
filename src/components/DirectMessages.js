@@ -47,17 +47,26 @@ export async function initDirectMessages() {
     const body = input.value.trim();
     const conversationId = root.dataset.conversationId;
     if (!body || !conversationId) return;
-    const { error: sendError } = await client.from('direct_messages').insert({ conversation_id: conversationId, sender_id: session.user.id, body });
-    if (sendError) { showToast('Messages', sendError.message, 'error'); return; }
-    input.value = '';
-    await loadMessages(conversationId, session.user.id);
+    const sendButton = root.querySelector('#dmForm button');
+    sendButton.disabled = true;
+    try {
+      const { error: sendError } = await client.from('direct_messages').insert({ conversation_id: conversationId, sender_id: session.user.id, body });
+      if (sendError) throw sendError;
+      input.value = '';
+      await loadMessages(conversationId, session.user.id);
+    } catch (error) {
+      showToast('Messages', error.message || 'Message could not be sent.', 'error');
+    } finally {
+      sendButton.disabled = false;
+      input.focus();
+    }
   });
   await loadConversationList();
 }
 
 async function loadConversationList() {
   const root = document.getElementById('mkrzDirectMessages');
-  const { session } = getAuthState();
+  const { session } = await getAuthState();
   if (!root || !session) return;
   const { data: memberships, error } = await client.from('conversation_members').select('conversation_id').eq('user_id', session.user.id);
   if (error) return;
@@ -80,9 +89,9 @@ async function loadConversationList() {
 
 async function openConversation(id, name) {
   const root = document.getElementById('mkrzDirectMessages');
-  const { session } = getAuthState();
+  const { session } = await getAuthState();
   if (!root || !session) return;
-  if (activeChannel) client.removeChannel(activeChannel);
+  if (activeChannel) { await client.removeChannel(activeChannel); activeChannel = null; }
   root.dataset.conversationId = id;
   root.querySelector('#dmChatTitle').textContent = name;
   const input = root.querySelector('#dmText');
