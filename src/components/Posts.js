@@ -153,7 +153,7 @@ function renderPost(post, state) {
   const commentsHtml = state.comments.slice(-3).map(comment => `
     <div class="post-comment"><b>${escapeHtml(comment.profiles?.username || 'Member')}</b><span>${escapeHtml(comment.content)}</span></div>`).join('');
   card.innerHTML = `
-    <div class="post-author"><span class="post-avatar">${avatar}</span><span class="post-author-meta"><b>${escapeHtml(name)}</b><small>${formatRelativeTime(post.created_at)}</small></span>
+    <div class="post-author"><span class="post-avatar">${avatar}</span><a class="post-author-meta post-author-profile" href="profile.html?id=${encodeURIComponent(post.user_id)}"><b>${escapeHtml(name)}</b><small>${formatRelativeTime(post.created_at)}</small></a>
       ${state.userId === post.user_id ? '<span class="post-you">Your post</span>' : ''}
     </div>
     ${post.content ? `<p class="post-content">${escapeHtml(post.content).replace(/\n/g, '<br>')}</p>` : ''}
