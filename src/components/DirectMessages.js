@@ -112,8 +112,6 @@ async function loadConversationList() {
     button.innerHTML = '<span class="dm-thread-avatar">' + avatar + '</span><span class="dm-thread-copy"><b>' + escapeHtml(name) + '</b><small>Open conversation</small></span><span class="dm-thread-arrow">›</span>';
     button.addEventListener('click', () => openConversation(id, name, person?.avatar_url || ''));
     list.appendChild(button);
-    continue;
-    list.appendChild(button);
   }
 }
 
