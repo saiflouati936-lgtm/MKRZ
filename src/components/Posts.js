@@ -125,7 +125,12 @@ async function refreshFeed(root) {
     }
   } catch (error) {
     console.error('MKRZ feed error:', error);
-    list.innerHTML = '<div class="posts-empty">Could not load posts. Please refresh and try again.</div>';
+    list.innerHTML = '<div class="posts-empty posts-error"><strong>We couldn’t load the feed.</strong><p>Check your connection, then try again.</p><button type="button" class="btn btn-primary" id="retryPosts">Try again</button></div>';
+    root.querySelector('#retryPosts')?.addEventListener('click', () => {
+      const retry = root.querySelector('#retryPosts');
+      if (retry) { retry.disabled = true; retry.textContent = 'Loading…'; }
+      refreshFeed(root);
+    });
   } finally {
     loading = false;
     if (refreshQueued && root.isConnected) {
