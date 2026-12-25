@@ -1123,3 +1123,16 @@
   .sm\:block { display: block; }
   .sm\:flex { display: flex; }
 }
+/* MKRZ v4 component skin */
+.mkrz-social-app .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:39px;padding:9px 14px;border:1px solid transparent;border-radius:10px;font-size:11px;font-weight:800;transition:transform .18s,filter .18s,background .18s}
+.mkrz-social-app .btn:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.04)}
+.mkrz-social-app .btn-primary{background:var(--gradient-primary);color:var(--color-text-inverse);box-shadow:0 6px 20px rgba(217,145,93,.13)}
+.mkrz-social-app .btn-secondary,.mkrz-social-app .btn-outline{background:var(--color-bg-elevated);border-color:var(--color-border-primary);color:var(--color-text-primary)}
+.mkrz-social-app .btn-ghost{color:var(--color-text-muted)}.mkrz-social-app .btn-danger{background:var(--color-error);color:#21110f}
+.mkrz-social-app .form-label,.mkrz-social-app .form-field label{display:block;margin-bottom:6px;color:var(--color-text-secondary);font-size:11px;font-weight:700}
+.mkrz-social-app .form-input,.mkrz-social-app .form-field input,.mkrz-social-app .form-field textarea{width:100%;padding:11px 12px;border:1px solid var(--color-border-primary);border-radius:10px;background:var(--color-bg-secondary);color:var(--color-text-primary);font-size:12px}
+.mkrz-social-app .form-input:focus,.mkrz-social-app .form-field input:focus,.mkrz-social-app .form-field textarea:focus{border-color:var(--color-border-focus);box-shadow:0 0 0 3px var(--color-accent-primary-light)}
+.mkrz-social-app .avatar{background:var(--gradient-primary);color:var(--color-text-inverse)}
+.mkrz-social-app .level-badge{border:1px solid rgba(255,255,255,.12);box-shadow:0 2px 8px rgba(0,0,0,.13)}
+.mkrz-social-app .toast{background:#1a2427;border-color:var(--color-border-secondary);color:var(--color-text-primary)}
+.mkrz-social-app .empty-state{padding:28px 18px;border:1px dashed var(--color-border-secondary);border-radius:14px;background:var(--color-bg-tertiary);color:var(--color-text-muted);text-align:center}
