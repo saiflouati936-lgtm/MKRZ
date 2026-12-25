@@ -351,7 +351,7 @@
   justify-content: center;
   cursor: pointer;
   box-shadow: var(--shadow-xl), var(--shadow-glow-primary);
-  z-index: calc(var(--z-sticky) + 10);
+  z-index: 950;
   transition: all var(--transition-base);
   animation: chat-bubble-entrance var(--transition-bounce) ease-out;
 }
@@ -643,7 +643,7 @@
 @media (max-width: 600px) {
   .chat-bubble {
     inset-inline-start: var(--space-4);
-    bottom: calc(var(--space-4) + 24px);
+    bottom: calc(62px + env(safe-area-inset-bottom, 0px) + 16px);
   }
   .chat-panel {
     inset-inline: var(--space-4);
@@ -651,7 +651,7 @@
     width: auto;
     height: 70vh;
     max-height: 70vh;
-    bottom: calc(56px + var(--space-4) + var(--space-2) + 24px);
+    bottom: calc(62px + env(safe-area-inset-bottom, 0px) + 56px + 28px);
   }
 }
 
