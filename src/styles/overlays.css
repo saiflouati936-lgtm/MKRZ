@@ -815,3 +815,28 @@ body > .chat-panel {
   height: 12px;
   border-color: var(--color-bg-secondary);
 }
+/* MKRZ v4 overlay system */
+.mkrz-social-app .lightbox-overlay{background:rgba(4,7,9,.97);backdrop-filter:blur(12px)}
+.mkrz-social-app .lightbox-close{width:42px;height:42px;background:#11191dcc;border:1px solid var(--color-border-secondary);color:var(--color-text-primary)}
+.mkrz-social-app .lightbox-hint,.mkrz-social-app .lightbox-uploader{background:#121a1dcc;border:1px solid var(--color-border-primary);color:var(--color-text-secondary)}
+.mkrz-social-app .lightbox-comments-panel{background:#11191c;border-color:var(--color-border-primary)}
+.mkrz-social-app .chat-bubble,body.mkrz-social-app>button.chat-bubble{background:var(--gradient-primary)!important;color:#24180f!important;box-shadow:0 12px 32px rgba(0,0,0,.36),0 0 0 5px rgba(233,173,117,.08)!important}
+.mkrz-social-app .chat-bubble svg{stroke:#24180f!important}
+.mkrz-social-app .chat-panel{background:#11191c;border:1px solid var(--color-border-secondary);border-radius:17px;box-shadow:0 25px 70px rgba(0,0,0,.48)}
+.mkrz-social-app .chat-header{padding:14px 17px;background:#182226;border-color:var(--color-border-primary)}
+.mkrz-social-app .chat-title{font-size:14px}.mkrz-social-app .chat-close{color:var(--color-text-muted)}
+.mkrz-social-app .chat-body{background:#0d1417}
+.mkrz-social-app .chat-msg{max-width:92%;padding:10px 12px;border:1px solid var(--color-border-primary);border-radius:12px;background:#192326;color:var(--color-text-primary);overflow-wrap:anywhere}
+.mkrz-social-app .chat-msg.own{align-self:flex-end;background:#304239;border-color:#79998455}
+.mkrz-social-app .chat-message-header{font-size:10px}.mkrz-social-app .chat-message-author{color:var(--color-accent-primary)}
+.mkrz-social-app .chat-message-time{color:var(--color-text-muted);font-size:8px}.mkrz-social-app .chat-message-content{font-size:11px;line-height:1.65}
+.mkrz-social-app .chat-input-row{background:#172125;border-color:var(--color-border-primary)}
+.mkrz-social-app .chat-send{background:var(--gradient-primary);color:var(--color-text-inverse)}
+.mkrz-social-app .auth-modal{background:rgba(4,7,9,.88);backdrop-filter:blur(14px)}
+.mkrz-social-app .auth-modal-content{background:#151d20;border:1px solid var(--color-border-secondary);border-radius:18px;box-shadow:0 25px 70px rgba(0,0,0,.5)}
+.mkrz-social-app .auth-modal-close{color:var(--color-text-muted)}
+.mkrz-social-app .auth-tabs{border-color:var(--color-border-primary)}
+.mkrz-social-app .auth-tab{border-radius:9px;color:var(--color-text-muted)}
+.mkrz-social-app .auth-tab.active{background:var(--gradient-primary);color:var(--color-text-inverse);border-color:transparent}
+.mkrz-social-app .auth-form-input{padding:11px 12px;border:1px solid var(--color-border-primary);border-radius:10px;background:var(--color-bg-secondary);color:var(--color-text-primary)}
+@media(max-width:600px){.mkrz-social-app .chat-panel{inset-inline-start:10px!important;inset-inline-end:10px!important;width:auto!important;max-width:none!important;max-height:70vh!important}}
