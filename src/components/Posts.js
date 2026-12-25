@@ -120,6 +120,8 @@ async function refreshFeed(root) {
         liked: liked.has(post.id), likes: likeCounts[post.id] || 0,
         comments: commentMap[post.id] || [], userId
       })));
+      const targetId = decodeURIComponent(window.location.hash.slice(1));
+      if (targetId.startsWith('post-')) requestAnimationFrame(() => document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
     }
   } catch (error) {
     console.error('MKRZ feed error:', error);
@@ -142,6 +144,7 @@ function renderPost(post, state) {
   const card = document.createElement('article');
   card.className = 'post-card';
   card.dataset.postId = post.id;
+  card.id = 'post-' + post.id;
   const media = post.media_url
     ? (post.media_type === 'video'
       ? `<video class="post-media" src="${escapeHtml(post.media_url)}" controls preload="metadata"></video>`
