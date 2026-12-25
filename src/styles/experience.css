@@ -341,3 +341,97 @@ body.mkrz-social-app .navbar{position:fixed;z-index:1000;inset:0 auto 0 0;width:
  .mkrz-social-app .nav-link{font-size:8px!important;gap:3px!important}
  .mkrz-social-app .nav-link .ig-nav-icon{font-size:19px!important}
 }
+
+
+/* Unified inner-page experience: People, Explore, Profiles and Dashboard */
+.mkrz-social-app .page-main{
+  width:min(1180px,100%);margin-left:244px;margin-right:0;
+  padding:38px clamp(24px,4vw,58px) 64px;box-sizing:border-box
+}
+.mkrz-social-app .page-heading{
+  position:relative;isolation:isolate;overflow:hidden;align-items:center;
+  min-height:150px;margin:0 0 22px;padding:26px 28px;
+  border:1px solid var(--mkrz-border);border-radius:20px;
+  background:radial-gradient(ellipse at 90% 0%,rgba(233,173,117,.15),transparent 48%),linear-gradient(135deg,#172124,#111719 72%);
+  box-shadow:0 16px 38px rgba(0,0,0,.16)
+}
+.mkrz-social-app .page-heading:after{
+  content:"";position:absolute;z-index:-1;width:210px;height:210px;right:-85px;bottom:-145px;
+  border:1px solid rgba(233,173,117,.13);border-radius:50%;
+  box-shadow:0 0 0 22px rgba(233,173,117,.025),0 0 0 48px rgba(233,173,117,.02)
+}
+.mkrz-social-app .page-heading h1{font-size:clamp(29px,3.5vw,40px);letter-spacing:-1.3px}
+.mkrz-social-app .page-heading p{max-width:560px;color:#aab6b0}
+.mkrz-social-app .page-heading>.btn{flex:none}
+.mkrz-social-app .people-toolbar{
+  min-height:52px;margin:0 0 17px;padding:12px 15px;
+  border-color:var(--mkrz-border);border-radius:13px;
+  background:linear-gradient(110deg,#182124,#131a1d)
+}
+.mkrz-social-app .people-count{font-size:11px}
+.mkrz-social-app .people-hint{font-size:10px}
+.mkrz-social-app .crew-grid{
+  grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;width:100%
+}
+.mkrz-social-app .crew-card{
+  position:relative;min-height:205px;padding:20px 17px 17px;
+  border-color:rgba(237,243,239,.09);border-radius:17px;
+  background:linear-gradient(155deg,#192326 0%,#141b1e 72%);
+  box-shadow:0 12px 30px rgba(0,0,0,.15);
+  transition:transform .24s ease,border-color .24s ease,box-shadow .24s ease
+}
+.mkrz-social-app .crew-card:before{
+  content:"";position:absolute;inset:0 18% auto;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(233,173,117,.3),transparent)
+}
+.mkrz-social-app .crew-card:hover{
+  transform:translateY(-4px);border-color:rgba(233,173,117,.34);
+  box-shadow:0 18px 38px rgba(0,0,0,.24),0 0 0 1px rgba(233,173,117,.045)
+}
+.mkrz-social-app .crew-profile-link{gap:2px}
+.mkrz-social-app .crew-avatar{margin-bottom:10px;box-shadow:0 0 0 5px rgba(233,173,117,.07)}
+.mkrz-social-app .crew-name{font-size:13px;letter-spacing:-.15px}
+.mkrz-social-app .crew-bio{max-width:100%;color:#9eaaa4;font-size:10px;line-height:1.55}
+.mkrz-social-app .crew-view-profile{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  margin-top:13px;padding:8px 13px;border:1px solid rgba(233,173,117,.19);
+  border-radius:9px;background:rgba(233,173,117,.07);font-size:9px;
+  transition:background .2s,border-color .2s
+}
+.mkrz-social-app .crew-card:hover .crew-view-profile{
+  background:rgba(233,173,117,.13);border-color:rgba(233,173,117,.34)
+}
+.mkrz-social-app .gallery-grid{gap:15px}
+.mkrz-social-app .gallery-card{border-radius:16px;background:linear-gradient(155deg,#192326,#141b1e)}
+.mkrz-social-app .gallery-info{padding:13px}
+.mkrz-social-app .profile-page{width:min(1100px,100%)}
+.mkrz-social-app .page-admin .stat-item,
+.mkrz-social-app .admin-box,
+.mkrz-social-app .admin-guard{box-shadow:0 10px 28px rgba(0,0,0,.14)}
+@media(max-width:1100px){
+ .mkrz-social-app .crew-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:900px){
+ .mkrz-social-app .page-main{
+  width:100%;margin:62px 0 0!important;padding:22px 16px 34px!important
+ }
+ .mkrz-social-app .page-heading{min-height:130px;padding:21px;border-radius:16px}
+ .mkrz-social-app .crew-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ .mkrz-social-app .crew-card{min-height:190px;padding:17px 12px}
+ .mkrz-social-app .gallery-grid{gap:10px}
+}
+@media(max-width:560px){
+ .mkrz-social-app .page-main{padding:16px 11px 28px!important}
+ .mkrz-social-app .page-heading{align-items:flex-start;flex-direction:column;gap:13px;padding:18px}
+ .mkrz-social-app .page-heading>.btn{align-self:flex-start}
+ .mkrz-social-app .page-heading h1{font-size:29px}
+ .mkrz-social-app .crew-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .mkrz-social-app .crew-card{min-height:178px;padding:14px 9px}
+ .mkrz-social-app .crew-name{font-size:11px}
+ .mkrz-social-app .crew-bio{font-size:9px}
+ .mkrz-social-app .people-toolbar{padding:10px 11px}
+ .mkrz-social-app .gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+}
+@media(max-width:360px){
+ .mkrz-social-app .crew-grid{grid-template-columns:1fr}
+}
