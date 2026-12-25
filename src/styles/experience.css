@@ -260,3 +260,43 @@ body.mkrz-social-app .navbar{position:fixed;z-index:1000;inset:0 auto 0 0;width:
 @media(max-width:760px){
  .mkrz-social-app .user-dropdown{width:220px;min-width:220px}
 }
+
+
+/* Account menu v2: no intrinsic-size SVGs; compact, fixed action rows */
+.mkrz-social-app #authSlot .user-menu{width:100%;min-width:0}
+.mkrz-social-app #authSlot #userDropdown{
+  position:absolute!important;inset-inline:0!important;inset-block-end:calc(100% + 9px)!important;inset-block-start:auto!important;
+  width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;
+  display:none;grid-auto-flow:row;grid-auto-rows:min-content;align-items:stretch;gap:3px;
+  padding:7px!important;margin:0!important;overflow:hidden;border:1px solid var(--mkrz-border-strong);
+  border-radius:13px;background:#192225;box-shadow:var(--mkrz-shadow)
+}
+.mkrz-social-app #authSlot #userDropdown.open{display:grid!important}
+.mkrz-social-app #authSlot #userDropdown > .dropdown-item{
+  display:flex!important;position:relative;align-items:center!important;justify-content:flex-start!important;
+  gap:10px!important;width:100%!important;min-width:0!important;min-height:38px!important;height:38px!important;
+  max-height:38px!important;box-sizing:border-box!important;margin:0!important;padding:0 10px!important;
+  border:0!important;border-radius:8px!important;background:transparent;color:var(--mkrz-text);
+  font-family:var(--font-body);font-size:11px!important;font-weight:650;line-height:1!important;
+  text-align:start!important;white-space:nowrap!important;cursor:pointer;transform:none!important
+}
+.mkrz-social-app #authSlot #userDropdown > .dropdown-item:hover{background:rgba(255,255,255,.06)}
+.mkrz-social-app #authSlot #userDropdown > .dropdown-item.danger{color:#e58b80}
+.mkrz-social-app #authSlot #userDropdown .account-menu-icon{
+  display:grid!important;place-items:center;width:18px!important;min-width:18px!important;max-width:18px!important;
+  height:18px!important;min-height:18px!important;max-height:18px!important;flex:0 0 18px!important;overflow:hidden;
+  font-family:Arial,sans-serif;font-size:16px!important;font-weight:500;line-height:18px!important;text-align:center;color:var(--mkrz-accent)
+}
+.mkrz-social-app #authSlot #userDropdown .account-menu-text{
+  display:block;min-width:0;flex:1 1 auto;overflow:hidden;font-size:11px!important;line-height:1.2!important;
+  text-overflow:ellipsis;white-space:nowrap
+}
+.mkrz-social-app #authSlot #userDropdown .user-points{
+  display:block;width:100%;box-sizing:border-box;margin:0 0 3px;padding:8px 10px 10px;
+  border-bottom:1px solid var(--mkrz-border);color:var(--mkrz-muted);font-size:10px;line-height:1.4
+}
+.mkrz-social-app #authSlot #userDropdown .account-avatar-action input[type=file][hidden]{display:none!important}
+@media(max-width:760px){
+ .mkrz-social-app #authSlot #userDropdown{position:fixed!important;inset-inline-end:10px!important;inset-inline-start:auto!important;
+ inset-block-start:68px!important;inset-block-end:auto!important;width:220px!important;min-width:220px!important;max-width:calc(100vw - 20px)!important}
+}
