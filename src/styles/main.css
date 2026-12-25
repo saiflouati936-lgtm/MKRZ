@@ -1,21 +1,12 @@
-/**
- * MKRZ - Main Stylesheet
- * Modern, Premium Community Platform
- */
-
+/* Unified MKRZ stylesheet entry */
 @import './tokens.css';
 @import './base.css';
 @import './components.css';
 @import './layout.css';
 @import './overlays.css';
 @import './rich-content.css';
-
 @import './posts.css';
-
 @import './direct-messages.css';
-
 @import './stories-notifications.css';
-
-@import './instagram.css';
-
 @import './profile.css';
+@import './experience.css';
