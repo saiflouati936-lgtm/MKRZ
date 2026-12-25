@@ -6,6 +6,7 @@
 import { createEl, on, $, $$ } from '../utils/dom.js';
 import { escapeHtml, formatNumber, showToast, isImageFile } from '../utils/helpers.js';
 import { getSupabaseClient } from '../services/supabase.js';
+import { onAuthChange } from '../services/auth.js';
 import { createLevelBadge, getAvatarRingClass } from '../services/levels.js';
 import { initPosts } from './Posts.js';
 import { initDirectMessages } from './DirectMessages.js';
@@ -24,12 +25,60 @@ export async function initHome() {
   // Load recent media
   await loadRecent();
 
-  // Load leader
+  // Personal sidebar and discoverable community members
+  initProfileMini();
+  await loadSuggestedMembers();
+
+  // Load leader and live social modules
   await loadLeader();
   await initPosts();
   await initDirectMessages();
   await initStories();
   await initNotifications();
+}
+
+function initProfileMini() {
+  const slot = $('#igProfileMini');
+  if (!slot) return;
+  onAuthChange(({ ready, session, profile }) => {
+    if (!ready) return;
+    const name = profile?.username || session?.user?.email?.split('@')[0] || 'Welcome to MKRZ';
+    const avatar = profile?.avatar_url
+      ? '<img src="' + escapeHtml(profile.avatar_url) + '" alt="">'
+      : '<span>' + escapeHtml(name.slice(0, 1).toUpperCase()) + '</span>';
+    slot.innerHTML = `
+      <a class="ig-profile-avatar" href="${session ? 'profile.html' : 'index.html'}" aria-label="Open your profile">${avatar}</a>
+      <div class="ig-profile-copy"><strong>${escapeHtml(name)}</strong><span>${session ? 'Your MKRZ profile' : 'Your space, your people.'}</span></div>
+      ${session ? '<a class="ig-profile-link" href="profile.html">View</a>' : '<button class="ig-profile-link" type="button" id="sidebarSignIn">Sign in</button>'}`;
+    slot.querySelector('#sidebarSignIn')?.addEventListener('click', () => window.MKRZAuth?.openLogin?.());
+  });
+}
+
+async function loadSuggestedMembers() {
+  const root = $('#mkrzSuggestedMembers');
+  if (!root) return;
+  const { data: { session } } = await client.auth.getSession();
+  let query = client.from('profiles').select('id,username,avatar_url,level,points').order('points', { ascending: false }).limit(5);
+  if (session?.user?.id) query = query.neq('id', session.user.id);
+  const { data, error } = await query;
+  if (error) {
+    console.warn('Suggested members unavailable:', error.message);
+    root.innerHTML = '<p class="suggestion-empty">Community suggestions will appear here.</p>';
+    return;
+  }
+  if (!data?.length) {
+    root.innerHTML = '<p class="suggestion-empty">Invite your crew to join MKRZ.</p>';
+    return;
+  }
+  root.innerHTML = data.map(member => {
+    const name = member.username || 'MKRZ member';
+    const avatar = member.avatar_url
+      ? '<img src="' + escapeHtml(member.avatar_url) + '" alt="">'
+      : '<span>' + escapeHtml(name.slice(0, 1).toUpperCase()) + '</span>';
+    return `<a class="suggestion-member" href="profile.html?id=${encodeURIComponent(member.id)}">
+      <span class="suggestion-avatar">${avatar}</span><span class="suggestion-copy"><b>${escapeHtml(name)}</b><small>${member.level === 8 ? 'Community leader' : 'MKRZ member'}</small></span><span class="suggestion-action">View</span>
+    </a>`;
+  }).join('');
 }
 
 function initParticles() {
