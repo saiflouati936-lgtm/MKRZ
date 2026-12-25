@@ -300,3 +300,44 @@ body.mkrz-social-app .navbar{position:fixed;z-index:1000;inset:0 auto 0 0;width:
  .mkrz-social-app #authSlot #userDropdown{position:fixed!important;inset-inline-end:10px!important;inset-inline-start:auto!important;
  inset-block-start:68px!important;inset-block-end:auto!important;width:220px!important;min-width:220px!important;max-width:calc(100vw - 20px)!important}
 }
+
+
+/* Main navigation: bottom horizontal bar on compact and tablet screens.
+   This also covers 761–900px, where the generic layout previously turned
+   the links into a hidden vertical dropdown. */
+@media(max-width:900px){
+ body.mkrz-social-app{padding-bottom:calc(72px + env(safe-area-inset-bottom))!important}
+ body.mkrz-social-app .navbar{
+  position:fixed!important;inset:0 0 auto!important;width:100%!important;height:62px!important;min-height:62px!important;
+  padding:8px 13px!important;display:flex!important;flex-direction:row!important;align-items:center!important;
+  justify-content:space-between!important;gap:8px!important;border-right:0!important;
+  border-bottom:1px solid var(--mkrz-border)!important
+ }
+ .mkrz-social-app .nav-links{
+  position:fixed!important;z-index:2000!important;inset:auto 0 0!important;width:100%!important;
+  height:calc(68px + env(safe-area-inset-bottom))!important;
+  padding:5px 7px calc(5px + env(safe-area-inset-bottom))!important;
+  display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+  align-items:center!important;justify-content:space-around!important;gap:3px!important;
+  margin:0!important;border:0!important;border-top:1px solid var(--mkrz-border)!important;
+  border-radius:0!important;background:rgba(12,16,18,.97)!important;
+  backdrop-filter:blur(18px);box-sizing:border-box!important
+ }
+ .mkrz-social-app .nav-link{
+  display:flex!important;position:relative!important;flex:1 1 0!important;min-width:0!important;width:auto!important;
+  min-height:50px!important;height:50px!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;gap:4px!important;
+  padding:4px 2px!important;margin:0!important;border-radius:9px!important;
+  font-size:9px!important;line-height:1.1!important;text-align:center!important;white-space:nowrap!important;
+  transform:none!important
+ }
+ .mkrz-social-app .nav-link.active{box-shadow:inset 0 2px var(--mkrz-accent)!important}
+ .mkrz-social-app .nav-link .ig-nav-icon{display:grid!important;width:auto!important;min-width:0!important;flex:none!important;font-size:20px!important;line-height:1!important}
+ .mkrz-social-app .nav-toggle{display:none!important}
+ .mkrz-social-app .ig-main,.mkrz-social-app .page-main{margin:62px 0 0!important;padding:20px 14px 30px!important}
+ .mkrz-social-app .footer{margin:0!important}
+}
+@media(max-width:390px){
+ .mkrz-social-app .nav-link{font-size:8px!important;gap:3px!important}
+ .mkrz-social-app .nav-link .ig-nav-icon{font-size:19px!important}
+}
