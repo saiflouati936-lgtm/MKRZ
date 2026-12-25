@@ -337,9 +337,10 @@
    CHAT WIDGET
    ======================================== */
 
-.chat-bubble {
-  position: fixed;
-  bottom: calc(var(--space-6) + 24px);
+.chat-bubble,
+body > button.chat-bubble {
+  position: fixed !important;
+  bottom: 72px !important;
   inset-inline-start: var(--space-6);
   width: 56px;
   height: 56px;
@@ -385,9 +386,10 @@
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-.chat-panel {
-  position: fixed;
-  bottom: calc(56px + var(--space-6) + var(--space-3) + 24px);
+.chat-panel,
+body > .chat-panel {
+  position: fixed !important;
+  bottom: 144px !important;
   inset-inline-start: var(--space-6);
   width: 360px;
   max-width: calc(100vw - var(--space-6) * 2);
@@ -641,17 +643,21 @@
 }
 
 @media (max-width: 600px) {
-  .chat-bubble {
-    inset-inline-start: var(--space-4);
-    bottom: calc(62px + env(safe-area-inset-bottom, 0px) + 16px);
+  body > button.chat-bubble {
+    position: fixed !important;
+    inset-inline-start: 16px !important;
+    bottom: calc(62px + env(safe-area-inset-bottom, 0px) + 40px) !important;
+    z-index: 2000 !important;
   }
-  .chat-panel {
-    inset-inline: var(--space-4);
-    inset-inline-start: auto;
+  body > .chat-panel {
+    position: fixed !important;
+    inset-inline: 16px !important;
+    inset-inline-start: auto !important;
     width: auto;
     height: 70vh;
     max-height: 70vh;
-    bottom: calc(62px + env(safe-area-inset-bottom, 0px) + 56px + 28px);
+    bottom: calc(62px + env(safe-area-inset-bottom, 0px) + 96px) !important;
+    z-index: 2000 !important;
   }
 }
 
