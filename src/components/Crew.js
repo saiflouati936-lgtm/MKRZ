@@ -25,7 +25,7 @@ export async function initCrew() {
     const avatar = member.avatar_url
       ? '<img src="' + escapeHtml(member.avatar_url) + '" alt="" class="user-avatar-img">'
       : escapeHtml(name.charAt(0));
-    return '<article class="crew-card">' +
+    return '<article class="crew-card" id="member-' + escapeHtml(member.id) + '">' +
       '<div class="crew-avatar"><div class="avatar avatar-xl ' + getAvatarRingClass(member.level) + (member.avatar_url ? ' has-img' : '') + '">' + avatar + '</div></div>' +
       '<div class="crew-name">' + escapeHtml(name) + '</div>' +
       '<div class="crew-level">' + createLevelBadge(member.level, member.points) + '</div>' +
