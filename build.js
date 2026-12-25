@@ -3,12 +3,13 @@ import { readFile, writeFile, mkdir, cp, rm, access } from 'fs/promises';
 import { join } from 'path';
 
 const DIST = 'dist';
+const CSS_VERSION = Date.now();
 async function clean() {
   await rm(DIST, { recursive: true, force: true });
   await mkdir(DIST, { recursive: true });
 }
 async function copySiteFiles() {
-  for (const file of ['index.html', 'gallery.html', 'friends.html', 'admin.html', 'favicon.svg']) {
+  for (const file of ['index.html', 'gallery.html', 'friends.html', 'profile.html', 'admin.html', 'favicon.svg']) {
     await cp(file, join(DIST, file));
   }
   try {
@@ -42,10 +43,10 @@ async function buildCSS() {
   await writeFile(join(DIST, 'assets/styles.css'), result.css);
 }
 async function updateHTML() {
-  for (const file of ['index.html', 'gallery.html', 'friends.html', 'admin.html']) {
+  for (const file of ['index.html', 'gallery.html', 'friends.html', 'profile.html', 'admin.html']) {
     let html = await readFile(join(DIST, file), 'utf8');
-    html = html.replace('href="./src/styles/main.css"', 'href="./assets/styles.css"');
-    html = html.replace('src="./src/main.js"', 'src="./assets/app.js"');
+    html = html.replace(/href=(['"])\.\/src\/styles\/main\.css(?:\?[^'\"]*)?\1/g, `href="./assets/styles.css?v=${CSS_VERSION}"`);
+    html = html.replace(/src=(['"])\.\/src\/main\.js(?:\?[^'\"]*)?\1/g, 'src="./assets/app.js"');
     await writeFile(join(DIST, file), html);
   }
 }
