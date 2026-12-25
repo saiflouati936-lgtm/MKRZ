@@ -204,3 +204,59 @@ body.mkrz-social-app .navbar{position:fixed;z-index:1000;inset:0 auto 0 0;width:
 .mkrz-social-app .auth-form-input,.mkrz-social-app .form-input{background:#101619;border-color:var(--mkrz-border);color:var(--mkrz-text);border-radius:10px}
 .mkrz-social-app .toast{background:#1b2528;border-color:var(--mkrz-border-strong);color:var(--mkrz-text)}
 @media(max-width:600px){.mkrz-social-app .chat-panel{inset-inline-start:10px!important;inset-inline-end:10px!important;width:auto!important;max-width:none!important;max-height:70vh!important}}
+
+
+/* Account dropdown: constrain inline SVGs to icon-sized boxes.
+   SVGs without width/height attributes otherwise use the browser's
+   default replaced-element size (300 × 150px). */
+.mkrz-social-app .user-dropdown{
+  width:100%;
+  min-width:0;
+  display:none;
+  gap:3px;
+  padding:7px;
+  overflow:hidden;
+}
+.mkrz-social-app .user-dropdown.open{display:grid}
+.mkrz-social-app .user-dropdown .dropdown-item{
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:10px;
+  width:100%;
+  min-width:0;
+  min-height:39px;
+  padding:9px 10px;
+  border:0;
+  border-radius:9px;
+  background:transparent;
+  color:var(--mkrz-text);
+  font-family:var(--font-body);
+  font-size:11px;
+  font-weight:650;
+  line-height:1.35;
+  text-align:start;
+  white-space:normal;
+}
+.mkrz-social-app .user-dropdown .dropdown-item svg{
+  display:block;
+  width:17px!important;
+  height:17px!important;
+  min-width:17px;
+  max-width:17px;
+  flex:0 0 17px;
+  overflow:visible;
+}
+.mkrz-social-app .user-dropdown .dropdown-item input[type="file"][hidden]{display:none!important}
+.mkrz-social-app .user-dropdown .dropdown-item:hover{background:rgba(255,255,255,.055)}
+.mkrz-social-app .user-dropdown .dropdown-item.danger{color:#e58b80}
+.mkrz-social-app .user-dropdown .user-points{
+  padding:8px 10px 10px;
+  border-bottom:1px solid var(--mkrz-border);
+  color:var(--mkrz-muted);
+  font-size:10px;
+  line-height:1.4;
+}
+@media(max-width:760px){
+ .mkrz-social-app .user-dropdown{width:220px;min-width:220px}
+}
