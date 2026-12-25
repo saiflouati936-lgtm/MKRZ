@@ -258,16 +258,16 @@ function renderAuthSlot() {
       </button>
       <div class="user-dropdown" id="userDropdown" role="menu">
         ${!admin ? `<div class="user-points">Your points: <span class="user-points-value">${points.toLocaleString('en-US')}</span></div>` : ''}
-        <a href="profile.html" class="dropdown-item" role="menuitem">◎ My profile</a>
-        <label class="dropdown-item" role="menuitem">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-          Change your avatar
+        <a href="profile.html" class="dropdown-item" role="menuitem"><span class="account-menu-icon" aria-hidden="true">◎</span><span class="account-menu-text">My profile</span></a>
+        <label class="dropdown-item account-avatar-action" role="menuitem">
+          <span class="account-menu-icon" aria-hidden="true">▧</span>
+          <span class="account-menu-text">Change your avatar</span>
           <input type="file" accept="image/*" id="avatarInput" hidden>
         </label>
-        ${admin ? '<a href="admin.html" class="dropdown-item" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Dashboard</a>' : ''}
-        <button class="dropdown-item danger" id="logoutBtn" role="menuitem">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-          Sign out
+        ${admin ? '<a href="admin.html" class="dropdown-item" role="menuitem"><span class="account-menu-icon" aria-hidden="true">▦</span><span class="account-menu-text">Dashboard</span></a>' : ''}
+        <button class="dropdown-item danger" id="logoutBtn" type="button" role="menuitem">
+          <span class="account-menu-icon" aria-hidden="true">↪</span>
+          <span class="account-menu-text">Sign out</span>
         </button>
       </div>
     </div>`;
