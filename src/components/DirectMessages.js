@@ -50,7 +50,7 @@ export async function initDirectMessages() {
     return;
   }
   const people = root.querySelector('#dmPeople');
-  const { data: profiles, error } = await client.from('profiles').select('id,username').neq('id', session.user.id).order('username');
+  const { data: profiles, error } = await client.from('profiles').select('id,username,avatar_url').neq('id', session.user.id).order('username');
   if (error) { showToast('Messages', error.message, 'error'); return; }
   for (const p of profiles || []) {
     const option = document.createElement('option');
@@ -62,7 +62,8 @@ export async function initDirectMessages() {
     if (!people.value) return;
     const { data, error: rpcError } = await client.rpc('create_direct_conversation', { other_user_id: people.value });
     if (rpcError) { showToast('Messages', rpcError.message, 'error'); return; }
-    await openConversation(data, profiles.find(p => p.id === people.value)?.username || 'Crew member');
+    const selected = profiles.find(p => p.id === people.value);
+    await openConversation(data, selected?.username || 'Crew member', selected?.avatar_url || '');
     await loadConversationList();
   });
   root.querySelector('#dmForm').addEventListener('submit', async e => {
@@ -100,24 +101,29 @@ async function loadConversationList() {
   if (!ids.length) { list.textContent = 'No private conversations yet.'; return; }
   const { data: members } = await client.from('conversation_members').select('conversation_id,user_id').in('conversation_id', ids);
   const otherIds = [...new Set((members || []).filter(x => x.user_id !== session.user.id).map(x => x.user_id))];
-  const { data: profiles } = otherIds.length ? await client.from('profiles').select('id,username').in('id', otherIds) : { data: [] };
+  const { data: profiles } = otherIds.length ? await client.from('profiles').select('id,username,avatar_url').in('id', otherIds) : { data: [] };
   for (const id of ids) {
     const otherId = (members || []).find(x => x.conversation_id === id && x.user_id !== session.user.id)?.user_id;
-    const name = profiles?.find(p => p.id === otherId)?.username || 'Crew member';
+    const person = profiles?.find(p => p.id === otherId);
+    const name = person?.username || 'Crew member';
     const button = document.createElement('button');
-    button.type = 'button'; button.className = 'mkrz-dm-thread'; button.textContent = name;
-    button.addEventListener('click', () => openConversation(id, name));
+    button.type = 'button'; button.className = 'mkrz-dm-thread';
+    const avatar = person?.avatar_url ? '<img src="' + escapeHtml(person.avatar_url) + '" alt="">' : '<span>' + escapeHtml(name.slice(0,1).toUpperCase()) + '</span>';
+    button.innerHTML = '<span class="dm-thread-avatar">' + avatar + '</span><span class="dm-thread-copy"><b>' + escapeHtml(name) + '</b><small>Open conversation</small></span><span class="dm-thread-arrow">›</span>';
+    button.addEventListener('click', () => openConversation(id, name, person?.avatar_url || ''));
     list.appendChild(button);
   }
 }
 
-async function openConversation(id, name) {
+async function openConversation(id, name, avatarUrl = '') {
   const root = document.getElementById('mkrzDirectMessages');
   const { session } = await getAuthState();
   if (!root || !session) return;
   if (activeChannel) { await client.removeChannel(activeChannel); activeChannel = null; }
   root.dataset.conversationId = id;
-  root.querySelector('#dmChatTitle').textContent = name;
+  const title = root.querySelector('#dmChatTitle');
+  const avatar = avatarUrl ? '<img src="' + escapeHtml(avatarUrl) + '" alt="">' : '<span>' + escapeHtml(name.slice(0,1).toUpperCase()) + '</span>';
+  title.innerHTML = '<span class="dm-active-avatar">' + avatar + '</span><span class="dm-active-copy"><b>' + escapeHtml(name) + '</b><small>Private conversation</small></span>';
   const input = root.querySelector('#dmText');
   const send = root.querySelector('#dmForm button');
   input.disabled = false; send.disabled = false;

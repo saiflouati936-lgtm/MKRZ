@@ -1,8 +1,35 @@
-<!doctype html><html lang="en" dir="ltr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101214"><meta name="description" content="MKRZ community administration dashboard."><title>Control room — MKRZ</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="./src/styles/main.css"><link rel="icon" type="image/svg+xml" href="./favicon.svg"></head><body class="mkrz-social-app"><a href="#main" class="skip-link">Skip to main content</a><header class="navbar" aria-label="Main navigation"><a class="brand" href="index.html" aria-label="MKRZ home"><svg class="brand-crest" viewBox="0 0 40 40" width="38" height="38" aria-hidden="true"><defs><linearGradient id="mkrzMark" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4c28e"/><stop offset="1" stop-color="#c87946"/></linearGradient></defs><rect x="1" y="1" width="38" height="38" rx="12" fill="url(#mkrzMark)"/><path d="M10 28V12h4l6 8 6-8h4v16h-4V18l-6 8-6-8v10z" fill="#21170f"/></svg><span>MK<em>RZ</em><small>YOUR SOCIAL SPACE</small></span></a><nav class="nav-links" id="navlinks" aria-label="Main navigation">
-<a class="nav-link " href="index.html" ><span class="ig-nav-icon">⌂</span><span>Home</span></a>
-<a class="nav-link " href="gallery.html" ><span class="ig-nav-icon">⌕</span><span>Explore</span></a>
-<a class="nav-link " href="friends.html" ><span class="ig-nav-icon">♙</span><span>People</span></a>
-<a class="nav-link" href="index.html#mkrzDirectMessages"><span class="ig-nav-icon">➤</span><span>Messages</span></a>
-<a class="nav-link" href="index.html#mkrzNotifications"><span class="ig-nav-icon">♡</span><span>Notifications</span></a>
-</nav><div class="nav-cta"><label class="nav-search"><span aria-hidden="true">⌕</span><input type="search" class="nav-search-input" id="searchInput" placeholder="Search people, posts, media…" aria-label="Search MKRZ"></label><div id="authSlot"></div></div><button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navlinks">☰</button></header>
-<main id="main" class="page-main page-admin"><section class="page-heading"><div><span class="page-eyebrow">PRIVATE WORKSPACE</span><h1>Control room</h1><p>Manage members, media and community activity.</p></div></section><div class="admin-guard" id="adminGuard" role="status" aria-live="polite">Checking permissions…</div><div id="adminContent" style="display:none" role="region" aria-label="Dashboard"><section class="admin-stats" aria-label="Quick statistics"><div class="stat-item"><div class="stat-value" id="statMembers">—</div><div class="stat-label">Members</div></div><div class="stat-item"><div class="stat-value" id="statFiles">—</div><div class="stat-label">Files</div></div><div class="stat-item"><div class="stat-value" id="statMessages">—</div><div class="stat-label">Messages</div></div></section><section class="admin-section"><h2 class="admin-section-title">Members and levels</h2><div class="admin-box" id="membersTable" role="region" aria-label="Members table"></div></section><section class="admin-section"><h2 class="admin-section-title">Gallery content</h2><div class="admin-box" id="filesTable" role="region" aria-label="Files table"></div></section><section class="admin-section"><h2 class="admin-section-title">Latest chat messages</h2><div class="admin-box" id="messagesTable" role="region" aria-label="Messages table"></div></section></div></main><footer class="footer" role="contentinfo"><a class="footer-brand" href="index.html">MK<em>RZ</em></a><span class="footer-copyright">A place for your moments · © 2026 MKRZ</span><nav class="footer-links" aria-label="Footer"><a href="index.html">Home</a><a href="gallery.html">Explore</a><a href="friends.html">People</a></nav></footer><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script type="module" src="./src/main.js"></script></body></html>
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0e10"><meta name="description" content="Private MKRZ community administration dashboard.">
+<title>Control room — MKRZ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="./src/styles/main.css"><link rel="icon" type="image/svg+xml" href="./favicon.svg">
+</head>
+<body class="mkrz-social-app"><a href="#main" class="skip-link">Skip to main content</a><header class="navbar" aria-label="Main navigation"><a class="brand" href="index.html" aria-label="MKRZ home"><svg class="brand-crest" viewBox="0 0 40 40" width="38" height="38" aria-hidden="true"><defs><linearGradient id="mkrzMark" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4c28e"/><stop offset="1" stop-color="#c87946"/></linearGradient></defs><rect x="1" y="1" width="38" height="38" rx="12" fill="url(#mkrzMark)"/><path d="M10 28V12h4l6 8 6-8h4v16h-4V18l-6 8-6-8v10z" fill="#21170f"/></svg><span>MK<em>RZ</em><small>YOUR SOCIAL SPACE</small></span></a>
+<nav class="nav-links" id="navlinks" aria-label="Main navigation">
+<a class="nav-link " href="index.html" ><span class="ig-nav-icon" aria-hidden="true">⌂</span><span>Home</span></a>
+<a class="nav-link " href="gallery.html" ><span class="ig-nav-icon" aria-hidden="true">⌕</span><span>Explore</span></a>
+<a class="nav-link " href="friends.html" ><span class="ig-nav-icon" aria-hidden="true">♙</span><span>People</span></a>
+<a class="nav-link" href="index.html#mkrzDirectMessages"><span class="ig-nav-icon" aria-hidden="true">➤</span><span>Messages</span></a>
+<a class="nav-link" href="index.html#mkrzNotifications"><span class="ig-nav-icon" aria-hidden="true">♡</span><span>Notifications</span></a>
+</nav>
+<div class="nav-cta"><label class="nav-search"><span aria-hidden="true">⌕</span><input type="search" class="nav-search-input" id="searchInput" placeholder="Search MKRZ…" aria-label="Search people, posts and media"></label><div id="authSlot"></div></div>
+<button class="nav-toggle" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navlinks">☰</button></header>
+<main id="main" class="page-main page-admin">
+  <section class="page-heading"><div><span class="page-eyebrow">PRIVATE WORKSPACE</span><h1>Control room</h1><p>Keep your community organized and healthy.</p></div><a class="btn btn-secondary" href="index.html">Back to community</a></section>
+  <div class="admin-guard" id="adminGuard" role="status" aria-live="polite">Checking administrator access…</div>
+  <div id="adminContent" style="display:none" role="region" aria-label="Administration dashboard">
+    <section class="admin-stats" aria-label="Quick statistics">
+      <div class="stat-item"><div class="stat-value" id="statMembers">—</div><div class="stat-label">Members</div></div>
+      <div class="stat-item"><div class="stat-value" id="statFiles">—</div><div class="stat-label">Media</div></div>
+      <div class="stat-item"><div class="stat-value" id="statMessages">—</div><div class="stat-label">Messages</div></div>
+    </section>
+    <section class="admin-section"><h2 class="admin-section-title">Members and levels</h2><div class="admin-box" id="membersTable" role="region" aria-label="Members table"></div></section>
+    <section class="admin-section"><h2 class="admin-section-title">Community media</h2><div class="admin-box" id="filesTable" role="region" aria-label="Files table"></div></section>
+    <section class="admin-section"><h2 class="admin-section-title">Latest chat messages</h2><div class="admin-box" id="messagesTable" role="region" aria-label="Messages table"></div></section>
+  </div>
+</main><footer class="footer" role="contentinfo"><a class="footer-brand" href="index.html">MK<em>RZ</em></a><span class="footer-copyright">Your moments. Your people. Your MKRZ.</span><nav class="footer-links" aria-label="Footer navigation"><a href="index.html">Home</a><a href="gallery.html">Explore</a><a href="friends.html">People</a></nav></footer><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script type="module" src="./src/main.js"></script>
+</body></html>

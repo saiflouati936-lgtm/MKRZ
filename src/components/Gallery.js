@@ -101,9 +101,9 @@ async function load() {
       client.from('uploads').select('file_name,user_id,username,created_at')
     ]);
 
-    if (uploadResult.error) throw uploadResult.error;
+    if (uploadResult.error) console.warn('Upload metadata unavailable; rendering directly from Storage:', uploadResult.error.message);
 
-    const uploadMap = new Map((uploadResult.data || []).map(row => [row.file_name, row]));
+    const uploadMap = new Map((uploadResult.error ? [] : (uploadResult.data || [])).map(row => [row.file_name, row]));
     const ownerIds = [...new Set(storedFiles.map(file => file.user_id).filter(id => /^[0-9a-f-]{36}$/i.test(id || '')))];
     let profiles = [];
     if (ownerIds.length) {
@@ -124,7 +124,8 @@ async function load() {
     render();
   } catch (error) {
     console.error('MKRZ gallery load error:', error);
-    grid.innerHTML = '<div class="empty-state">Unable to access storage. Check the Supabase connection and media bucket read permissions, then try again.</div>';
+    grid.innerHTML = '<div class="empty-state gallery-load-error"><strong>Explore could not connect to media.</strong><span>Check your connection and try again.</span><button type="button" class="btn btn-primary" id="retryGallery">Try again</button></div>';
+    grid.querySelector('#retryGallery')?.addEventListener('click', load, { once: true });
     showToast('Unable to load gallery', error.message || 'An unknown error occurred', 'error');
   } finally {
     loading = false;
@@ -210,6 +211,7 @@ async function uploadFiles(input) {
     if (!file.type.startsWith('image/') && !file.type.startsWith('video/')) continue;
     const safeName = file.name.replaceAll(' ', '_').replace(/[^a-zA-Z0-9._-]/g, '_').slice(-90) || 'upload';
     const path = user.id + '/' + Date.now() + '-' + safeName;
+    if (file.size > 50 * 1024 * 1024) { showToast('File too large', 'Each image or video must be 50 MB or smaller.', 'warning'); continue; }
     const { error: storageError } = await client.storage.from('media').upload(path, file, {
       cacheControl: '3600', upsert: false, contentType: file.type
     });
@@ -217,6 +219,7 @@ async function uploadFiles(input) {
       showToast('Upload failed', storageError.message, 'error');
       continue;
     }
+    uploaded++;
     const { error: rowError } = await client.from('uploads').insert({
       file_name: path, user_id: user.id, username: profile?.username || user.email || 'Member'
     });
@@ -225,8 +228,6 @@ async function uploadFiles(input) {
       // so a metadata insert failure must never erase the user's media.
       console.error('Upload metadata insert failed:', rowError);
       showToast('File uploaded with a warning', 'The file is saved, but its additional metadata could not be saved.', 'warning');
-    } else {
-      uploaded++;
     }
   }
 

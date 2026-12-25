@@ -76,7 +76,7 @@ function showVoiceWelcome(userId) {
   panel.setAttribute('dir', 'rtl');
   panel.setAttribute('role', 'status');
   panel.setAttribute('aria-label', 'ترحيب صوتي');
-  panel.style.cssText = 'position:fixed;z-index:9999;bottom:18px;right:18px;max-width:min(360px,calc(100vw - 36px));padding:16px;background:#17152b;color:#fff;border:1px solid #6f5cff;border-radius:16px;box-shadow:0 12px 36px #0006;font-family:inherit;';
+  panel.style.cssText = 'position:fixed;z-index:9999;bottom:18px;right:18px;max-width:min(360px,calc(100vw - 36px));padding:16px;background:linear-gradient(145deg,#192326,#111719);color:#f2f5f3;border:1px solid rgba(233,173,117,.42);border-radius:16px;box-shadow:0 16px 44px #0008;font-family:inherit;';
 
   const title = document.createElement('div');
   title.textContent = `🎉 أهلا بيك يا ${name}!`;
