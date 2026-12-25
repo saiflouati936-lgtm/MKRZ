@@ -339,7 +339,7 @@
 
 .chat-bubble {
   position: fixed;
-  bottom: calc(var(--space-6) + 8px);
+  bottom: calc(var(--space-6) + 24px);
   inset-inline-start: var(--space-6);
   width: 56px;
   height: 56px;
@@ -387,7 +387,7 @@
 
 .chat-panel {
   position: fixed;
-  bottom: calc(56px + var(--space-6) + var(--space-3) + 8px);
+  bottom: calc(56px + var(--space-6) + var(--space-3) + 24px);
   inset-inline-start: var(--space-6);
   width: 360px;
   max-width: calc(100vw - var(--space-6) * 2);
@@ -643,7 +643,7 @@
 @media (max-width: 600px) {
   .chat-bubble {
     inset-inline-start: var(--space-4);
-    bottom: calc(var(--space-4) + 8px);
+    bottom: calc(var(--space-4) + 24px);
   }
   .chat-panel {
     inset-inline: var(--space-4);
@@ -651,7 +651,7 @@
     width: auto;
     height: 70vh;
     max-height: 70vh;
-    bottom: calc(56px + var(--space-4) + var(--space-2) + 8px);
+    bottom: calc(56px + var(--space-4) + var(--space-2) + 24px);
   }
 }
 
