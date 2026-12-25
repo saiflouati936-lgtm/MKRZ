@@ -75,7 +75,7 @@ function initSearch() {
       const error = profilesRes.error || postsRes.error || uploadsRes.error;
       if (error) throw error;
       searchResults = [
-        ...(profilesRes.data || []).map(item => ({ type: 'member', title: item.username || 'Member', subtitle: 'MKRZ member', href: `friends.html#member-${encodeURIComponent(item.id)}` })),
+        ...(profilesRes.data || []).map(item => ({ type: 'member', title: item.username || 'Member', subtitle: 'MKRZ member', href: `profile.html?id=${encodeURIComponent(item.id)}` })),
         ...(postsRes.data || []).map(item => ({ type: 'post', title: (item.content || 'Media post').slice(0, 90), subtitle: `Post by ${item.profiles?.username || 'MKRZ member'}`, href: `index.html#post-${encodeURIComponent(item.id)}` })),
         ...(uploadsRes.data || []).map(item => ({ type: 'media', title: item.file_name, subtitle: `Gallery · ${item.username || 'Member'}`, href: `gallery.html?file=${encodeURIComponent(item.file_name)}` }))
       ];
