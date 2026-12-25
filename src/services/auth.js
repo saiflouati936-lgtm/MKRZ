@@ -258,6 +258,7 @@ function renderAuthSlot() {
       </button>
       <div class="user-dropdown" id="userDropdown" role="menu">
         ${!admin ? `<div class="user-points">Your points: <span class="user-points-value">${points.toLocaleString('en-US')}</span></div>` : ''}
+        <a href="profile.html" class="dropdown-item" role="menuitem">◎ My profile</a>
         <label class="dropdown-item" role="menuitem">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
           Change your avatar
