@@ -53,65 +53,84 @@ function initSearch() {
   const searchInput = $('#searchInput, .nav-search-input, .toolbar-search-input');
   if (!searchInput) return;
 
-  on(searchInput, 'input', debounce(async (e) => {
-    const query = e.target.value.trim().toLowerCase();
-    
+  on(searchInput, 'input', debounce(async (event) => {
+    const query = event.target.value.trim().slice(0, 80);
     if (query.length < 2) {
+      searchResults = [];
       clearSearchResults(searchInput);
       return;
     }
 
+    const safeQuery = query.replace(/[,%_]/g, ' ');
+    const currentQuery = query;
+    showSearchLoading(searchInput);
+
     try {
-      const { data } = await client
-        .from('uploads')
-        .select('file_name, username')
-        .ilike('file_name', `%${query}%`)
-        .limit(10);
-      
-      searchResults = data || [];
-      showSearchResults(searchInput, searchResults);
-    } catch (err) {
-      console.error('Search error:', err);
+      const [profilesRes, postsRes, uploadsRes] = await Promise.all([
+        client.from('profiles').select('id,username,avatar_url').ilike('username', `%${safeQuery}%`).limit(5),
+        client.from('posts').select('id,content,created_at,profiles(username)').ilike('content', `%${safeQuery}%`).order('created_at', { ascending: false }).limit(6),
+        client.from('uploads').select('file_name,username').ilike('file_name', `%${safeQuery}%`).limit(5)
+      ]);
+      if (searchInput.value.trim().slice(0, 80) !== currentQuery) return;
+      const error = profilesRes.error || postsRes.error || uploadsRes.error;
+      if (error) throw error;
+      searchResults = [
+        ...(profilesRes.data || []).map(item => ({ type: 'member', title: item.username || 'Member', subtitle: 'MKRZ member', href: `friends.html#member-${encodeURIComponent(item.id)}` })),
+        ...(postsRes.data || []).map(item => ({ type: 'post', title: (item.content || 'Media post').slice(0, 90), subtitle: `Post by ${item.profiles?.username || 'MKRZ member'}`, href: `index.html#post-${encodeURIComponent(item.id)}` })),
+        ...(uploadsRes.data || []).map(item => ({ type: 'media', title: item.file_name, subtitle: `Gallery · ${item.username || 'Member'}`, href: `gallery.html?file=${encodeURIComponent(item.file_name)}` }))
+      ];
+      showSearchResults(searchInput, searchResults, query);
+    } catch (error) {
+      console.error('MKRZ search error:', error);
+      showSearchMessage(searchInput, 'Search is temporarily unavailable.');
     }
-  }, 300));
+  }, 280));
 
-  // Hide results on blur (with delay for click)
-  on(searchInput, 'blur', () => {
-    setTimeout(() => clearSearchResults(searchInput), 200);
-  });
-
+  on(searchInput, 'blur', () => setTimeout(() => clearSearchResults(searchInput), 220));
   on(searchInput, 'focus', () => {
-    if (searchResults.length > 0) {
-      showSearchResults(searchInput, searchResults);
-    }
+    if (searchResults.length) showSearchResults(searchInput, searchResults, searchInput.value.trim());
   });
 }
 
-function showSearchResults(input, results) {
+function showSearchLoading(input) {
   clearSearchResults(input);
-  
-  if (results.length === 0) return;
-
-  const dropdown = createEl('div', { class: 'search-results-dropdown' }, 
-    results.map(item => createEl('a', {
-      class: 'search-result-item',
-      href: `gallery.html?file=${encodeURIComponent(item.file_name)}`,
-      'data-file': item.file_name
-    }, [
-      createEl('span', { class: 'search-result-name' }, escapeHtml(item.file_name)),
-      createEl('span', { class: 'search-result-uploader' }, `By ${escapeHtml(item.username)}`)
-    ]))
-  );
-
-  input.parentNode.style.position = 'relative';
+  const dropdown = createEl('div', { class: 'search-results-dropdown', role: 'status' }, 'Searching MKRZ…');
   input.parentNode.appendChild(dropdown);
-  
-  // Position dropdown
-  requestAnimationFrame(() => {
-    const rect = input.getBoundingClientRect();
-    dropdown.style.top = `${rect.height + 4}px`;
-    dropdown.style.insetInlineEnd = '0';
-  });
+}
+
+function showSearchMessage(input, message) {
+  clearSearchResults(input);
+  input.parentNode.appendChild(createEl('div', { class: 'search-results-dropdown', role: 'status' }, message));
+}
+
+function showSearchResults(input, results, query) {
+  clearSearchResults(input);
+  const dropdown = createEl('div', { class: 'search-results-dropdown', role: 'listbox', 'aria-label': 'Search results' });
+  if (!results.length) {
+    dropdown.appendChild(createEl('div', { class: 'search-empty' }, `No results for “${query}”`));
+  } else {
+    const groups = [
+      ['member', 'People'],
+      ['post', 'Posts'],
+      ['media', 'Gallery']
+    ];
+    for (const [type, label] of groups) {
+      const items = results.filter(item => item.type === type);
+      if (!items.length) continue;
+      dropdown.appendChild(createEl('div', { class: 'search-group-title' }, label));
+      for (const item of items) {
+        const link = createEl('a', { class: 'search-result-item', href: item.href, role: 'option' }, [
+          createEl('span', { class: 'search-result-icon', 'aria-hidden': 'true' }, type === 'member' ? '◎' : type === 'post' ? '▤' : '▧'),
+          createEl('span', { class: 'search-result-copy' }, [
+            createEl('b', { class: 'search-result-name' }, escapeHtml(item.title)),
+            createEl('small', { class: 'search-result-uploader' }, escapeHtml(item.subtitle))
+          ])
+        ]);
+        dropdown.appendChild(link);
+      }
+    }
+  }
+  input.parentNode.appendChild(dropdown);
 }
 
 function clearSearchResults(input) {
