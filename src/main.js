@@ -7,6 +7,7 @@ import { initHome } from './pages/Home.js';
 import { initGalleryPage } from './pages/Gallery.js';
 import { initCrewPage } from './pages/Crew.js';
 import { initAdminPage } from './pages/Admin.js';
+import { initProfilePage } from './pages/Profile.js';
 import { initAuth } from './services/auth.js';
 
 // Initialize auth first
@@ -30,6 +31,9 @@ function initApp() {
       break;
     case 'admin.html':
       initAdminPage();
+      break;
+    case 'profile.html':
+      initProfilePage();
       break;
     default:
       initHome();
