@@ -148,7 +148,7 @@ function openStoryViewer(groupIndex, storyIndex, userId) {
   activeGroup = groupIndex; activeStory = storyIndex;
   closeStoryViewer();
   const viewer = document.createElement('div');
-  viewer.className = 'mkrz-story-viewer'; viewer.setAttribute('role', 'dialog'); viewer.setAttribute('aria-modal', 'true');
+  viewer.className = 'mkrz-story-viewer'; viewer.dataset.userId = userId || ''; viewer.setAttribute('role', 'dialog'); viewer.setAttribute('aria-modal', 'true');
   viewer.innerHTML = `<div class="story-viewer-card"><div class="story-progress" id="storyProgress"></div><header class="story-viewer-head"><strong id="storyOwner"></strong><button type="button" class="mkrz-story-close" aria-label="Close story">×</button></header><div class="mkrz-story-stage" id="storyStage"></div><p class="story-viewer-caption" id="storyCaption"></p><button class="story-nav story-prev" type="button" aria-label="Previous story">‹</button><button class="story-nav story-next" type="button" aria-label="Next story">›</button></div>`;
   document.body.append(viewer);
   viewer.querySelector('.mkrz-story-close').addEventListener('click', closeStoryViewer);
@@ -187,11 +187,13 @@ function advanceStory(direction) {
   const group = storyGroups[activeGroup];
   if (!group) return closeStoryViewer();
   const next = activeStory + direction;
-  if (next >= 0 && next < group.stories.length) { activeStory = next; showStory(document.querySelector('.mkrz-story-viewer')?.dataset.userId || null); return; }
+  const viewer = document.querySelector('.mkrz-story-viewer');
+  const viewerUserId = viewer?.dataset.userId || null;
+  if (next >= 0 && next < group.stories.length) { activeStory = next; showStory(viewerUserId); return; }
   const nextGroup = activeGroup + (direction > 0 ? 1 : -1);
   if (nextGroup < 0 || nextGroup >= storyGroups.length) return closeStoryViewer();
   activeGroup = nextGroup;
   activeStory = direction > 0 ? 0 : storyGroups[nextGroup].stories.length - 1;
-  showStory(document.querySelector('.mkrz-story-viewer')?.dataset.userId || null);
+  showStory(viewerUserId);
 }
 export default { initStories };
